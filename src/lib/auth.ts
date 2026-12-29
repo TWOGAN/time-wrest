@@ -159,13 +159,22 @@ export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
   }
 });
 
+/**
+ * Флаг Secure для cookie: в production всегда включён.
+ * Переменная COOKIE_SECURE=false нужна только для локальной демонстрации по HTTP-туннелю/в локальной сети без TLS.
+ */
+function cookieSecure(): boolean {
+  if (process.env.COOKIE_SECURE === 'false') return false;
+  return process.env.NODE_ENV === 'production';
+}
+
 export async function setSessionCookie(userId: number, tokenVersion: number): Promise<void> {
   const token = signToken({ sub: userId, ver: tokenVersion, typ: 'session' }, sessionTtlSeconds());
   const jar = await cookies();
   jar.set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    secure: cookieSecure(),
     path: '/',
     maxAge: sessionTtlSeconds(),
   });
@@ -173,7 +182,7 @@ export async function setSessionCookie(userId: number, tokenVersion: number): Pr
 
 export async function clearSessionCookie(): Promise<void> {
   const jar = await cookies();
-  jar.set(SESSION_COOKIE, '', { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 0 });
+  jar.set(SESSION_COOKIE, '', { httpOnly: true, sameSite: 'lax', secure: cookieSecure(), path: '/', maxAge: 0 });
 }
 
 export async function setStaffTicket(userId: number, tokenVersion: number, codeId: number): Promise<void> {
@@ -182,7 +191,7 @@ export async function setStaffTicket(userId: number, tokenVersion: number, codeI
   jar.set(STAFF_TICKET_COOKIE, token, {
     httpOnly: true,
     sameSite: 'lax',
-    secure: process.env.NODE_ENV === 'production',
+    secure: cookieSecure(),
     path: '/',
     maxAge: 300,
   });
@@ -201,7 +210,7 @@ export async function getStaffTicket(): Promise<{ userId: number; ver: number; c
 
 export async function clearStaffTicket(): Promise<void> {
   const jar = await cookies();
-  jar.set(STAFF_TICKET_COOKIE, '', { httpOnly: true, sameSite: 'lax', secure: process.env.NODE_ENV === 'production', path: '/', maxAge: 0 });
+  jar.set(STAFF_TICKET_COOKIE, '', { httpOnly: true, sameSite: 'lax', secure: cookieSecure(), path: '/', maxAge: 0 });
 }
 
 /** Инвалидировать все сессии пользователя (смена пароля, «выйти со всех устройств»). */

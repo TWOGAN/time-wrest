@@ -320,6 +320,7 @@ npm run test:e2e  # 35 E2E-шагов (Playwright-core + Edge/Chrome), нуже�
 | `DEMO_HINTS` | нет | `true` — показывать демо-подсказки на странице входа (игнорируется в production) |
 | `SESSION_TTL_DAYS` | нет | срок жизни сессии, по умолчанию 7 дней |
 | `BACKUP_DIR` | нет | каталог резервных копий (по умолчанию `./backups`) |
+| `COOKIE_SECURE` | нет | `false` — отключить флаг Secure у cookie (только для локальной демонстрации по HTTP без HTTPS; в продакшене не задавать) |
 
 Шаблон — в `.env.example`.
 
