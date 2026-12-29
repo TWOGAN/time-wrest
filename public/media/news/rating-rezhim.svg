@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" role="img" aria-label="Правила · Рейтинговый режим: ПЕРЕНОС ОЧКОВ">
+  
+  <defs>
+    <linearGradient id="nc-rating-rezhim-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#0d1030"/>
+      <stop offset="0.65" stop-color="#262a6e"/>
+      <stop offset="1" stop-color="#040b18"/>
+    </linearGradient>
+    <linearGradient id="nc-rating-rezhim-silver" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#f4f7fb"/>
+      <stop offset="1" stop-color="#aab7cc"/>
+    </linearGradient>
+    <radialGradient id="nc-rating-rezhim-glow" cx="0.82" cy="0.25" r="0.65">
+      <stop offset="0" stop-color="#4b8bff" stop-opacity="0.55"/>
+      <stop offset="0.55" stop-color="#4b8bff" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#4b8bff" stop-opacity="0"/>
+    </radialGradient>
+    <pattern id="nc-rating-rezhim-dots" width="26" height="26" patternUnits="userSpaceOnUse">
+      <circle cx="3" cy="3" r="2" fill="#ffffff" opacity="0.09"/>
+    </pattern>
+  </defs>
+  <rect width="1200" height="750" fill="url(#nc-rating-rezhim-bg)"/>
+  <rect width="1200" height="750" fill="url(#nc-rating-rezhim-glow)"/>
+  <rect width="1200" height="750" fill="url(#nc-rating-rezhim-dots)"/>
+  
+    <g opacity="0.9">
+      <path d="M700 750 L1200 250 L1200 370 L830 750 Z" fill="#4b8bff" opacity="0.85"/>
+      <path d="M640 750 L1200 180 L1200 230 L720 750 Z" fill="#e8eef6" opacity="0.35"/>
+      <path d="M860 750 L1200 400 L1200 450 L910 750 Z" fill="#4b8bff" opacity="0.45"/>
+    </g>
+  <path d="M0 0 H1200 V14 H0 Z" fill="#4b8bff"/>
+  <rect x="72" y="64" width="14" height="34" fill="#4b8bff"/>
+  <text x="102" y="92" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="27" letter-spacing="5" fill="#c9d4e5">ПРАВИЛА · РЕЙТИНГОВЫЙ РЕЖИМ</text>
+  <g transform="translate(930 64)">
+        <path d="M-130 0 H110 L130 36 L110 72 H-130 L-150 36 Z" fill="#4b8bff"/>
+        <text x="-10" y="47" text-anchor="middle" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-style="italic" font-size="34" fill="#ffffff">МАКС 25</text>
+      </g>
+  <path d="M72 522 H420" stroke="#4b8bff" stroke-width="7"/>
+  <text x="72" y="316" font-family="'Arial Black', Impact, 'Arial Narrow', Arial, sans-serif" font-weight="900" font-style="italic" font-size="132" letter-spacing="-2" fill="url(#nc-rating-rezhim-silver)">ПЕРЕНОС</text><text x="72" y="445" font-family="'Arial Black', Impact, 'Arial Narrow', Arial, sans-serif" font-weight="900" font-style="italic" font-size="132" letter-spacing="-2" fill="#4b8bff">ОЧКОВ</text>
+  <g transform="translate(72 690)">
+    <text x="0" y="0" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-style="italic" font-size="25" fill="#e8eef6" letter-spacing="2">ТАЙМ ВРЕСТ</text>
+    <text x="222" y="0" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="20" fill="#8fa1bd" letter-spacing="3">/ ВРЕМЯ БОРЬБЫ</text>
+  </g>
+  <g transform="translate(1010 668)">
+    <rect x="0" y="0" width="120" height="52" fill="none" stroke="#e8eef6" stroke-opacity="0.45" stroke-width="2.5"/>
+    <text x="60" y="37" text-anchor="middle" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-style="italic" font-size="30" fill="#e8eef6">6×6</text>
+  </g>
+</svg>

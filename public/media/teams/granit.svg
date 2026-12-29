@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 560" role="img" aria-label="Герб команды Гранит">
+  <defs>
+    <linearGradient id="g-granit" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#6b7890"/>
+      <stop offset="0.58" stop-color="#141a26"/>
+      <stop offset="1" stop-color="#050d1f"/>
+    </linearGradient>
+    <clipPath id="p-granit"><path d="M256 16 L474 64 L474 284 C474 402 368 482 256 522 C144 482 38 402 38 284 L38 64 Z"/></clipPath>
+    <linearGradient id="g-granit-s" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e5eaf2"/>
+      <stop offset="1" stop-color="#e5eaf2" stop-opacity="0.72"/>
+    </linearGradient>
+  </defs>
+  <path d="M256 16 L474 64 L474 284 C474 402 368 482 256 522 C144 482 38 402 38 284 L38 64 Z" fill="url(#g-granit)"/>
+  <g clip-path="url(#p-granit)">
+    <rect x="20" y="40" width="82" height="82" rx="6" fill="#e5eaf2" opacity="0.16" transform="rotate(18 60 80)"/><rect x="148" y="40" width="82" height="82" rx="6" fill="#e5eaf2" opacity="0.07" transform="rotate(18 188 80)"/><rect x="276" y="40" width="82" height="82" rx="6" fill="#e5eaf2" opacity="0.16" transform="rotate(18 316 80)"/><rect x="404" y="40" width="82" height="82" rx="6" fill="#e5eaf2" opacity="0.07" transform="rotate(18 444 80)"/><rect x="66" y="144" width="82" height="82" rx="6" fill="#e5eaf2" opacity="0.07" transform="rotate(18 60 184)"/><rect x="194" y="144" width="82" height="82" rx="6" fill="#e5eaf2" opacity="0.16" transform="rotate(18 188 184)"/><rect x="322" y="144" width="82" height="82" rx="6" fill="#e5eaf2" opacity="0.07" transform="rotate(18 316 184)"/><rect x="450" y="144" width="82" height="82" rx="6" fill="#e5eaf2" opacity="0.16" transform="rotate(18 444 184)"/><rect x="20" y="248" width="82" height="82" rx="6" fill="#e5eaf2" opacity="0.16" transform="rotate(18 60 288)"/><rect x="148" y="248" width="82" height="82" rx="6" fill="#e5eaf2" opacity="0.07" transform="rotate(18 188 288)"/><rect x="276" y="248" width="82" height="82" rx="6" fill="#e5eaf2" opacity="0.16" transform="rotate(18 316 288)"/><rect x="404" y="248" width="82" height="82" rx="6" fill="#e5eaf2" opacity="0.07" transform="rotate(18 444 288)"/><rect x="66" y="352" width="82" height="82" rx="6" fill="#e5eaf2" opacity="0.07" transform="rotate(18 60 392)"/><rect x="194" y="352" width="82" height="82" rx="6" fill="#e5eaf2" opacity="0.16" transform="rotate(18 188 392)"/><rect x="322" y="352" width="82" height="82" rx="6" fill="#e5eaf2" opacity="0.07" transform="rotate(18 316 392)"/><rect x="450" y="352" width="82" height="82" rx="6" fill="#e5eaf2" opacity="0.16" transform="rotate(18 444 392)"/><rect x="20" y="456" width="82" height="82" rx="6" fill="#e5eaf2" opacity="0.16" transform="rotate(18 60 496)"/><rect x="148" y="456" width="82" height="82" rx="6" fill="#e5eaf2" opacity="0.07" transform="rotate(18 188 496)"/><rect x="276" y="456" width="82" height="82" rx="6" fill="#e5eaf2" opacity="0.16" transform="rotate(18 316 496)"/><rect x="404" y="456" width="82" height="82" rx="6" fill="#e5eaf2" opacity="0.07" transform="rotate(18 444 496)"/>
+    <path d="M -40 480 L 560 300 L 560 380 L -40 560 Z" fill="#020814" opacity="0.35"/>
+    <path d="M -40 96 L 560 -24 L 560 6 L -40 126 Z" fill="#a3132f" opacity="0.9"/>
+  </g>
+  <path d="M256 16 L474 64 L474 284 C474 402 368 482 256 522 C144 482 38 402 38 284 L38 64 Z" fill="none" stroke="url(#g-granit-s)" stroke-width="12"/>
+  <path d="M256 34 L458 78 L458 284 C458 388 362 460 256 498 C150 460 54 388 54 284 L54 78 Z" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2.5"/>
+  <text x="256" y="132" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="19" letter-spacing="7" fill="#e5eaf2" opacity="0.85">TW · LEAGUE</text>
+  <text x="260" y="352" text-anchor="middle" font-family="'Arial Black', Impact, Arial, sans-serif" font-weight="900" font-style="italic" font-size="186" fill="#020814" opacity="0.45">ГР</text>
+  <text x="256" y="346" text-anchor="middle" font-family="'Arial Black', Impact, Arial, sans-serif" font-weight="900" font-style="italic" font-size="186" fill="url(#g-granit-s)">ГР</text>
+  <rect x="196" y="404" width="120" height="7" fill="#a3132f"/>
+  <text x="256" y="448" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="22" letter-spacing="4" fill="#e5eaf2" opacity="0.9">ГРАНИТ</text>
+</svg>

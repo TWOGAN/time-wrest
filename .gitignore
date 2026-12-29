@@ -1,0 +1,34 @@
+# dependencies
+/node_modules
+/.pnp
+.pnp.*
+
+# next.js
+/.next/
+/out/
+next-env.d.ts
+
+# production
+/build
+
+# data & secrets (база, загрузки, резервные копии, логи)
+/data/*
+!/data/.gitkeep
+/backups/*
+!/backups/.gitkeep
+
+# env
+.env*.local
+.env.production
+
+# testing
+/coverage
+/test-results
+/tests/e2e/screenshots
+/tests/e2e/.auth
+
+# misc
+.DS_Store
+*.pem
+*.log
+*.tsbuildinfo

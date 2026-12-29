@@ -1,0 +1,32 @@
+# Локальный запуск production-сборки в Docker:
+#   AUTH_SECRET=$(openssl rand -hex 32) docker compose up --build
+services:
+  web:
+    build: .
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+      APP_URL: ${APP_URL:-http://localhost:3000}
+      AUTH_SECRET: ${AUTH_SECRET:?Укажите AUTH_SECRET (мин. 32 символа)}
+      PAYMENT_PROVIDER: ${PAYMENT_PROVIDER:-demo}
+      PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-demo-webhook-secret-change-me}
+      DEMO_HINTS: ${DEMO_HINTS:-false}
+      AUTO_SEED: ${AUTO_SEED:-true}
+      CRON_SECRET: ${CRON_SECRET:-}
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+    volumes:
+      - tw_data:/app/data
+      - tw_backups:/app/backups
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:3000/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  tw_data:
+  tw_backups:

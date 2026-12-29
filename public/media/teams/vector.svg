@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 560" role="img" aria-label="Герб команды Вектор">
+  <defs>
+    <linearGradient id="g-vector" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#a3132f"/>
+      <stop offset="0.58" stop-color="#2a0812"/>
+      <stop offset="1" stop-color="#050d1f"/>
+    </linearGradient>
+    <clipPath id="p-vector"><path d="M256 16 L474 64 L474 284 C474 402 368 482 256 522 C144 482 38 402 38 284 L38 64 Z"/></clipPath>
+    <linearGradient id="g-vector-s" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f5f7fa"/>
+      <stop offset="1" stop-color="#f5f7fa" stop-opacity="0.72"/>
+    </linearGradient>
+  </defs>
+  <path d="M256 16 L474 64 L474 284 C474 402 368 482 256 522 C144 482 38 402 38 284 L38 64 Z" fill="url(#g-vector)"/>
+  <g clip-path="url(#p-vector)">
+    <rect x="-280" y="-50" width="30" height="700" fill="#f5f7fa" opacity="0.2" transform="skewX(-18)"/><rect x="-210" y="-50" width="30" height="700" fill="#f5f7fa" opacity="0.2" transform="skewX(-18)"/><rect x="-140" y="-50" width="30" height="700" fill="#f5f7fa" opacity="0.2" transform="skewX(-18)"/><rect x="-70" y="-50" width="30" height="700" fill="#f5f7fa" opacity="0.2" transform="skewX(-18)"/><rect x="0" y="-50" width="30" height="700" fill="#f5f7fa" opacity="0.2" transform="skewX(-18)"/><rect x="70" y="-50" width="30" height="700" fill="#f5f7fa" opacity="0.2" transform="skewX(-18)"/><rect x="140" y="-50" width="30" height="700" fill="#f5f7fa" opacity="0.2" transform="skewX(-18)"/><rect x="210" y="-50" width="30" height="700" fill="#f5f7fa" opacity="0.2" transform="skewX(-18)"/><rect x="280" y="-50" width="30" height="700" fill="#f5f7fa" opacity="0.2" transform="skewX(-18)"/><rect x="350" y="-50" width="30" height="700" fill="#f5f7fa" opacity="0.2" transform="skewX(-18)"/><rect x="420" y="-50" width="30" height="700" fill="#f5f7fa" opacity="0.2" transform="skewX(-18)"/><rect x="490" y="-50" width="30" height="700" fill="#f5f7fa" opacity="0.2" transform="skewX(-18)"/><rect x="560" y="-50" width="30" height="700" fill="#f5f7fa" opacity="0.2" transform="skewX(-18)"/><rect x="630" y="-50" width="30" height="700" fill="#f5f7fa" opacity="0.2" transform="skewX(-18)"/><rect x="700" y="-50" width="30" height="700" fill="#f5f7fa" opacity="0.2" transform="skewX(-18)"/><rect x="770" y="-50" width="30" height="700" fill="#f5f7fa" opacity="0.2" transform="skewX(-18)"/>
+    <path d="M -40 480 L 560 300 L 560 380 L -40 560 Z" fill="#020814" opacity="0.35"/>
+    <path d="M -40 96 L 560 -24 L 560 6 L -40 126 Z" fill="#e8eef6" opacity="0.9"/>
+  </g>
+  <path d="M256 16 L474 64 L474 284 C474 402 368 482 256 522 C144 482 38 402 38 284 L38 64 Z" fill="none" stroke="url(#g-vector-s)" stroke-width="12"/>
+  <path d="M256 34 L458 78 L458 284 C458 388 362 460 256 498 C150 460 54 388 54 284 L54 78 Z" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2.5"/>
+  <text x="256" y="132" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="19" letter-spacing="7" fill="#f5f7fa" opacity="0.85">TW · LEAGUE</text>
+  <text x="260" y="352" text-anchor="middle" font-family="'Arial Black', Impact, Arial, sans-serif" font-weight="900" font-style="italic" font-size="186" fill="#020814" opacity="0.45">ВК</text>
+  <text x="256" y="346" text-anchor="middle" font-family="'Arial Black', Impact, Arial, sans-serif" font-weight="900" font-style="italic" font-size="186" fill="url(#g-vector-s)">ВК</text>
+  <rect x="196" y="404" width="120" height="7" fill="#e8eef6"/>
+  <text x="256" y="448" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="22" letter-spacing="4" fill="#f5f7fa" opacity="0.9">ВЕКТОР</text>
+</svg>

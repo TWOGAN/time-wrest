@@ -1,0 +1,15 @@
+node_modules
+.next
+.git
+.github
+data
+backups
+tests/e2e/screenshots
+coverage
+*.log
+.env.local
+.env.production
+.env.*.local
+AGENTS.md
+README.md
+CONTEXT_HANDOFF.md

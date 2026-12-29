@@ -1,0 +1,37 @@
+# Render Blueprint: https://render.com/docs/blueprint-spec
+# ВАЖНО: постоянный диск (disk) на Render доступен на платных инстансах (Starter и выше).
+# На бесплатном инстансе файловая система эфемерна — база будет сбрасываться при перезапуске/деплое.
+services:
+  - type: web
+    name: time-wrest
+    runtime: docker
+    plan: starter
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: APP_URL
+        sync: false
+      - key: DATA_DIR
+        value: /app/data
+      - key: PAYMENT_PROVIDER
+        value: demo
+      - key: PAYMENT_WEBHOOK_SECRET
+        generateValue: true
+      - key: CRON_SECRET
+        generateValue: true
+      - key: DEMO_HINTS
+        value: "false"
+      - key: AUTO_SEED
+        value: "true"
+      - key: STRIPE_SECRET_KEY
+        sync: false
+      - key: STRIPE_WEBHOOK_SECRET
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+    disk:
+      name: tw-data
+      mountPath: /app/data
+      sizeGB: 1

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 560" role="img" aria-label="Герб команды Орион">
+  <defs>
+    <linearGradient id="g-orion" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#5b5bd6"/>
+      <stop offset="0.58" stop-color="#0b0d2e"/>
+      <stop offset="1" stop-color="#050d1f"/>
+    </linearGradient>
+    <clipPath id="p-orion"><path d="M256 16 L474 64 L474 284 C474 402 368 482 256 522 C144 482 38 402 38 284 L38 64 Z"/></clipPath>
+    <linearGradient id="g-orion-s" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e8e9ff"/>
+      <stop offset="1" stop-color="#e8e9ff" stop-opacity="0.72"/>
+    </linearGradient>
+  </defs>
+  <path d="M256 16 L474 64 L474 284 C474 402 368 482 256 522 C144 482 38 402 38 284 L38 64 Z" fill="url(#g-orion)"/>
+  <g clip-path="url(#p-orion)">
+    <path d="M 110 124 L 117.28 142.72 L 136 150 L 117.28 157.28 L 110 176 L 102.72 157.28 L 84 150 L 102.72 142.72 Z" fill="#e8e9ff" opacity="0.3"/><path d="M 390 94 L 397.28 112.72 L 416 120 L 397.28 127.28 L 390 146 L 382.72 127.28 L 364 120 L 382.72 112.72 Z" fill="#e8e9ff" opacity="0.3"/><path d="M 150 394 L 157.28 412.72 L 176 420 L 157.28 427.28 L 150 446 L 142.72 427.28 L 124 420 L 142.72 412.72 Z" fill="#e8e9ff" opacity="0.3"/><path d="M 400 354 L 407.28 372.72 L 426 380 L 407.28 387.28 L 400 406 L 392.72 387.28 L 374 380 L 392.72 372.72 Z" fill="#e8e9ff" opacity="0.3"/><path d="M 390 444 L 397.28 462.72 L 416 470 L 397.28 477.28 L 390 496 L 382.72 477.28 L 364 470 L 382.72 462.72 Z" fill="#e8e9ff" opacity="0.3"/><path d="M 120 274 L 127.28 292.72 L 146 300 L 127.28 307.28 L 120 326 L 112.72 307.28 L 94 300 L 112.72 292.72 Z" fill="#e8e9ff" opacity="0.3"/><path d="M 330 204 L 337.28 222.72 L 356 230 L 337.28 237.28 L 330 256 L 322.72 237.28 L 304 230 L 322.72 222.72 Z" fill="#e8e9ff" opacity="0.3"/><path d="M 230 154 L 237.28 172.72 L 256 180 L 237.28 187.28 L 230 206 L 222.72 187.28 L 204 180 L 222.72 172.72 Z" fill="#e8e9ff" opacity="0.3"/>
+    <path d="M -40 480 L 560 300 L 560 380 L -40 560 Z" fill="#020814" opacity="0.35"/>
+    <path d="M -40 96 L 560 -24 L 560 6 L -40 126 Z" fill="#f2f4f8" opacity="0.9"/>
+  </g>
+  <path d="M256 16 L474 64 L474 284 C474 402 368 482 256 522 C144 482 38 402 38 284 L38 64 Z" fill="none" stroke="url(#g-orion-s)" stroke-width="12"/>
+  <path d="M256 34 L458 78 L458 284 C458 388 362 460 256 498 C150 460 54 388 54 284 L54 78 Z" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2.5"/>
+  <text x="256" y="132" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="19" letter-spacing="7" fill="#e8e9ff" opacity="0.85">TW · LEAGUE</text>
+  <text x="260" y="352" text-anchor="middle" font-family="'Arial Black', Impact, Arial, sans-serif" font-weight="900" font-style="italic" font-size="186" fill="#020814" opacity="0.45">ОР</text>
+  <text x="256" y="346" text-anchor="middle" font-family="'Arial Black', Impact, Arial, sans-serif" font-weight="900" font-style="italic" font-size="186" fill="url(#g-orion-s)">ОР</text>
+  <rect x="196" y="404" width="120" height="7" fill="#f2f4f8"/>
+  <text x="256" y="448" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="22" letter-spacing="4" fill="#e8e9ff" opacity="0.9">ОРИОН</text>
+</svg>

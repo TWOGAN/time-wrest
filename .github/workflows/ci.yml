@@ -1,0 +1,72 @@
+name: CI
+
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+
+jobs:
+  quality:
+    name: Типы, тесты, сборка
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - run: npm run typecheck
+      - run: npm test
+      - name: Демо-данные и production-сборка
+        run: |
+          npm run seed
+          npm run build
+        env:
+          AUTH_SECRET: ci-only-secret-0123456789abcdef0123456789abcdef
+          APP_URL: http://localhost:3000
+
+  e2e:
+    name: E2E (Playwright + Chrome)
+    runs-on: ubuntu-latest
+    needs: quality
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit --no-fund
+      - name: Подготовка окружения
+        run: |
+          cat > .env.local <<'EOF'
+          AUTH_SECRET=ci-only-secret-0123456789abcdef0123456789abcdef
+          APP_URL=http://localhost:3000
+          PAYMENT_PROVIDER=demo
+          PAYMENT_WEBHOOK_SECRET=ci-webhook-secret
+          DEMO_HINTS=true
+          EOF
+          npm run seed
+          npm run build
+      - name: Запуск сервера и E2E
+        run: |
+          npm run start > /tmp/tw-server.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:3000/api/health && break; sleep 1; done
+          if [ -x /usr/bin/google-chrome ]; then export E2E_BROWSER_PATH=/usr/bin/google-chrome; else export E2E_BROWSER_PATH=/usr/bin/chromium-browser; fi
+          npm run test:e2e
+
+  # Автодеплой на Render: добавьте в настройках репозитория секрет RENDER_DEPLOY_HOOK_URL
+  # (Render → сервис → Settings → Deploy Hook). Пока секрет не задан, шаг пропускается.
+  deploy:
+    name: Автодеплой (Render)
+    runs-on: ubuntu-latest
+    needs: [quality, e2e]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    steps:
+      - name: Trigger Render deploy hook
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: |
+          if [ -z "$HOOK" ]; then echo "RENDER_DEPLOY_HOOK_URL не задан — деплой пропущен"; exit 0; fi
+          curl -fsS -X POST "$HOOK"

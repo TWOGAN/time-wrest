@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 220" role="img" aria-label="Логотип спонсора АННА СМИРНОВА">
+  <defs>
+    <linearGradient id="sp-anna-smirnova-t" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#b8c5d9"/>
+    </linearGradient>
+  </defs>
+  <g transform="translate(26 34)"><circle cx="80" cy="80" r="54" fill="none" stroke="#aab7cc" stroke-width="10"/><circle cx="80" cy="66" r="20" fill="#e8eef6"/><path d="M44 122 C54 96 106 96 116 122" fill="#e8eef6"/></g>
+  <text x="196" y="112" font-family="'Arial Black', Impact, Arial, sans-serif" font-weight="900" font-style="italic" font-size="48" fill="url(#sp-anna-smirnova-t)">АННА СМИРНОВА</text>
+  <text x="198" y="152" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="4" fill="#aab7cc">ЧАСТНЫЙ СПОНСОР</text>
+  <rect x="198" y="168" width="72" height="5" fill="#e8eef6" opacity="0.5"/>
+</svg>

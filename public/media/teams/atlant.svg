@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 560" role="img" aria-label="Герб команды Атлант">
+  <defs>
+    <linearGradient id="g-atlant" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#17a398"/>
+      <stop offset="0.58" stop-color="#052a2d"/>
+      <stop offset="1" stop-color="#050d1f"/>
+    </linearGradient>
+    <clipPath id="p-atlant"><path d="M256 16 L474 64 L474 284 C474 402 368 482 256 522 C144 482 38 402 38 284 L38 64 Z"/></clipPath>
+    <linearGradient id="g-atlant-s" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#e9fffb"/>
+      <stop offset="1" stop-color="#e9fffb" stop-opacity="0.72"/>
+    </linearGradient>
+  </defs>
+  <path d="M256 16 L474 64 L474 284 C474 402 368 482 256 522 C144 482 38 402 38 284 L38 64 Z" fill="url(#g-atlant)"/>
+  <g clip-path="url(#p-atlant)">
+    <path d="M0 0 H256 V560 H0 Z" fill="#e9fffb" opacity="0.2"/><path d="M256 0 L512 0 L512 560 L256 560 Z" fill="#0b2147" opacity="0.12"/>
+    <path d="M -40 480 L 560 300 L 560 380 L -40 560 Z" fill="#020814" opacity="0.35"/>
+    <path d="M -40 96 L 560 -24 L 560 6 L -40 126 Z" fill="#0b2147" opacity="0.9"/>
+  </g>
+  <path d="M256 16 L474 64 L474 284 C474 402 368 482 256 522 C144 482 38 402 38 284 L38 64 Z" fill="none" stroke="url(#g-atlant-s)" stroke-width="12"/>
+  <path d="M256 34 L458 78 L458 284 C458 388 362 460 256 498 C150 460 54 388 54 284 L54 78 Z" fill="none" stroke="#ffffff" stroke-opacity="0.22" stroke-width="2.5"/>
+  <text x="256" y="132" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="19" letter-spacing="7" fill="#e9fffb" opacity="0.85">TW · LEAGUE</text>
+  <text x="260" y="352" text-anchor="middle" font-family="'Arial Black', Impact, Arial, sans-serif" font-weight="900" font-style="italic" font-size="186" fill="#020814" opacity="0.45">АТ</text>
+  <text x="256" y="346" text-anchor="middle" font-family="'Arial Black', Impact, Arial, sans-serif" font-weight="900" font-style="italic" font-size="186" fill="url(#g-atlant-s)">АТ</text>
+  <rect x="196" y="404" width="120" height="7" fill="#0b2147"/>
+  <text x="256" y="448" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="22" letter-spacing="4" fill="#e9fffb" opacity="0.9">АТЛАНТ</text>
+</svg>
