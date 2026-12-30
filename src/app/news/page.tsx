@@ -9,7 +9,7 @@ import { NewsCard } from '@/components/NewsCard';
 
 export const metadata: Metadata = {
   title: 'Новости и инфоповоды',
-  description: 'Новости футбольной лиги «ТАЙМ ВРЕСТ»: анонсы матчей, итоги туров, турниры, ссылки на записи игр и события лиги.',
+  description: 'Новости футбольной лиги «TIME WREST»: анонсы матчей, итоги туров, турниры, ссылки на записи игр и события лиги.',
 };
 
 const CATS = ['all', 'news', 'announcement', 'match', 'event'] as const;
@@ -41,12 +41,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
       <section className="page-head">
         <div className="container">
           <div className="breadcrumbs"><Link href="/">Главная</Link><span className="sep">/</span><span>Новости</span></div>
-          <div className="eyebrow">Инфоповоды лиги</div>
-          <h1 className="page-head__title">Новости и <span className="text-burgundy">анонсы</span></h1>
-          <p className="page-head__sub">
-            Всё, что происходит в «ТАЙМ ВРЕСТ»: анонсы матчей и турниров, отчёты о турах, ссылки на записи встреч и объяснение правил.
-            Ставьте лайки — авторам приятно, а вам полезно.
-          </p>
+          <h1 className="page-head__title">Новости</h1>
         </div>
       </section>
 

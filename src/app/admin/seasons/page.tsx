@@ -20,7 +20,7 @@ export default async function AdminSeasonsPage() {
     <>
       <div className="admin-head">
         <div>
-          <div className="eyebrow">Только суперадмин</div>
+          <div className="eyebrow">Управление сезоном</div>
           <h1 className="admin-title">Сезоны и архив</h1>
           <div className="admin-sub">Управление жизненным циклом сезона: архив, награды, обнуление показателей и автоматический запуск нового сезона.</div>
         </div>

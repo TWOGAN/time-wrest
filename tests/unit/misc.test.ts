@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   formatMoney, formatSigned, fromLocalInput, toLocalInput, plural, slugify, safeHttpUrl, monthName, cn, formatDate, toDateInput,
 } from '../../src/lib/format';
-import { hasPermission, LEVEL_PERMISSIONS, isStaff } from '../../src/lib/permissions';
+import { hasPermission, ALL_PERMISSIONS, LEVEL_PERMISSIONS, isStaff } from '../../src/lib/permissions';
 import { verifyStripeSignature, demoWebhookSignature, verifyDemoWebhookSignature } from '../../src/lib/payments';
 import { hashPassword, verifyPassword, signToken, verifyToken, normalizeAdminCode, hashAdminCode } from '../../src/lib/auth';
 
@@ -46,22 +46,19 @@ describe('Форматирование и утилиты', () => {
 });
 
 describe('Роли и права (RBAC)', () => {
-  it('суперадмин имеет все права, администратор — без досье и сезона, модератор — только новости', () => {
-    const superUser = { role: 'admin', adminLevel: 'superadmin' };
+  it('единственный уровень администратора имеет все права; обычные пользователи — нет', () => {
     const admin = { role: 'admin', adminLevel: 'admin' };
-    const moderator = { role: 'admin', adminLevel: 'moderator' };
-    expect(hasPermission(superUser, 'rules.manage')).toBe(true);
-    expect(hasPermission(superUser, 'season.manage')).toBe(true);
-    expect(hasPermission(admin, 'matches.manage')).toBe(true);
-    expect(hasPermission(admin, 'staff.manage')).toBe(true);
-    expect(hasPermission(admin, 'rules.manage')).toBe(false);
-    expect(hasPermission(admin, 'season.manage')).toBe(false);
-    expect(LEVEL_PERMISSIONS.moderator).toEqual(['news.manage']);
-    expect(hasPermission(moderator, 'news.manage')).toBe(true);
-    expect(hasPermission(moderator, 'matches.manage')).toBe(false);
+    const legacySuper = { role: 'admin', adminLevel: 'superadmin' };
+    const legacyModerator = { role: 'admin', adminLevel: 'moderator' };
+    for (const u of [admin, legacySuper, legacyModerator]) {
+      for (const perm of ALL_PERMISSIONS) expect(hasPermission(u, perm)).toBe(true);
+      expect(isStaff(u)).toBe(true);
+    }
+    expect(LEVEL_PERMISSIONS.moderator).toEqual(ALL_PERMISSIONS);
     expect(hasPermission({ role: 'player' }, 'news.manage')).toBe(false);
+    expect(hasPermission({ role: 'player', adminLevel: 'admin' }, 'matches.manage')).toBe(false);
     expect(isStaff({ role: 'player', adminLevel: 'admin' })).toBe(false);
-    expect(isStaff(superUser)).toBe(true);
+    expect(isStaff(null)).toBe(false);
   });
 });
 

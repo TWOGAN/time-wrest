@@ -42,7 +42,7 @@ export function RulesAdmin({ rules, settings, settingDefs, canEdit, seasonName }
   return (
     <form onSubmit={save}>
       {!canEdit && (
-        <div className="alert alert--warn mb-3"><AlertCircle size={17} aria-hidden="true" /><span>Режим просмотра: изменять коэффициенты и настройки «Досье» может только суперадминистратор. Текущие значения используются движком начисления очков.</span></div>
+        <div className="alert alert--warn mb-3"><AlertCircle size={17} aria-hidden="true" /><span>Режим просмотра: изменять коэффициенты и настройки «Досье» может только администратор. Текущие значения используются движком начисления очков.</span></div>
       )}
       {error && <div className="alert alert--error mb-3" role="alert"><AlertCircle size={17} aria-hidden="true" /><span>{error}</span></div>}
       {success && <div className="alert alert--success mb-3" role="status"><CheckCircle2 size={17} aria-hidden="true" /><span>{success}</span></div>}

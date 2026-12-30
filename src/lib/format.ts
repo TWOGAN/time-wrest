@@ -3,8 +3,7 @@
  * (Никаких импортов node:* — файл используется и в серверных, и в клиентских компонентах.)
  */
 
-export const LEAGUE_NAME = 'ТАЙМ ВРЕСТ';
-export const LEAGUE_TAGLINE = 'ВРЕМЯ БОРЬБЫ';
+export const LEAGUE_NAME = 'TIME WREST';
 export const LEAGUE_TZ_OFFSET_MS = 3 * 60 * 60 * 1000; // Europe/Moscow, UTC+3
 
 export function addDays(date: Date | string, days: number): Date {
@@ -207,10 +206,11 @@ export const APP_STATUS_LABELS: Record<string, string> = {
   rejected: 'Отклонена',
 };
 
+// Единый уровень доступа: любой сотрудник — администратор с полными правами.
 export const ADMIN_LEVEL_LABELS: Record<string, string> = {
-  superadmin: 'Суперадмин',
+  superadmin: 'Администратор',
   admin: 'Администратор',
-  moderator: 'Модератор / редактор новостей',
+  moderator: 'Администратор',
 };
 
 export const ROLE_LABELS: Record<string, string> = {

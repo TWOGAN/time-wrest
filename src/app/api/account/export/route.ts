@@ -20,7 +20,7 @@ export const GET = route(async () => {
   const donations = all('SELECT public_id, amount, currency, status, created_at, paid_at FROM donations WHERE donor_email = ?', user.email);
   const payload = {
     exportedAt: new Date().toISOString(),
-    note: 'Выгрузка персональных данных из сервиса «ТАЙМ ВРЕСТ». Пароли и секреты не включаются.',
+    note: 'Выгрузка персональных данных из сервиса «TIME WREST». Пароли и секреты не включаются.',
     account, player,
     teamMemberships: memberships, ratings, trophies, joinRequests, invites, likes, adminCodeHistory: codes, donations,
   };

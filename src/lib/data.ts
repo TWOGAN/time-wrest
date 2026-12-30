@@ -132,6 +132,27 @@ export function getHomeData(viewerId?: number | null): HomeData {
   return { season, news, topPlayers, topTeams, sponsors, upcoming, finished, tournamentsOpen, counts };
 }
 
+export interface MatchesPageData {
+  season: SeasonRow;
+  upcoming: UpcomingMatch[];
+  finished: UpcomingMatch[];
+}
+
+/** Все матчи активного сезона: запланированные и завершённые. */
+export function listSeasonMatches(): MatchesPageData {
+  const season = ensureCurrentSeason();
+  const select = `SELECT m.id, m.played_at, m.status, m.home_score, m.away_score, m.venue,
+            mo.name AS mode_name, mo.slug AS mode_slug,
+            ht.id AS home_id, ht.name AS home_name, ht.logo_url AS home_logo,
+            at.id AS away_id, at.name AS away_name, at.logo_url AS away_logo
+     FROM matches m JOIN modes mo ON mo.id = m.mode_id
+     JOIN teams ht ON ht.id = m.home_team_id JOIN teams at ON at.id = m.away_team_id
+     WHERE m.deleted_at IS NULL AND m.season_id = ? AND m.status = ?`;
+  const upcoming = all<RawMatchCard>(`${select} ORDER BY m.played_at ASC`, season.id, 'scheduled').map(mapMatchCard);
+  const finished = all<RawMatchCard>(`${select} ORDER BY m.played_at DESC`, season.id, 'completed').map(mapMatchCard);
+  return { season, upcoming, finished };
+}
+
 // ── Матчи (карточки и детали) ────────────────────────────────────────────────
 
 export interface RawMatchCard {

@@ -6,7 +6,7 @@ import { LoginFlow } from '@/components/auth/LoginFlow';
 
 export const metadata: Metadata = {
   title: 'Вход в аккаунт',
-  description: 'Выберите роль — гость, игрок или работник лиги — и войдите в личный кабинет «ТАЙМ ВРЕСТ».',
+  description: 'Выберите роль — гость, игрок или работник лиги — и войдите в личный кабинет «TIME WREST».',
 };
 
 export default async function LoginPage({ searchParams }: { searchParams: Promise<SearchParams> }) {

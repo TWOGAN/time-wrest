@@ -1,36 +1,68 @@
 import Link from 'next/link';
-import {
-  ArrowRight, Calendar, Crown, Flame, MapPin, Shield, Sparkles, Target, Trophy, Users,
-} from 'lucide-react';
-import { getHomeData } from '@/lib/data';
-import { listModes } from '@/lib/modes';
-import { getSessionUser } from '@/lib/auth';
-import { formatDateTime, truncate, daysLeft, cn } from '@/lib/format';
-import { NewsCard } from '@/components/NewsCard';
+import { ArrowRight, Calendar, MapPin, Shield, Sparkles, Swords, UserPlus, Users } from 'lucide-react';
+import { getHomeData, getRulesData } from '@/lib/data';
+import { formatDateTime, daysLeft, cn, formatSigned } from '@/lib/format';
 import { MatchListItem } from '@/components/MatchListItem';
 import { SponsorTiles } from '@/components/SponsorTiles';
-import { SupportButton } from '@/components/SupportButton';
 import { Avatar } from '@/components/Avatar';
+import { FaqAccordion, type FaqItem } from '@/components/FaqAccordion';
+
+const HOW_TO_STEPS = [
+  {
+    title: 'Создай аккаунт',
+    text: 'Зарегистрируйся как игрок или болельщик. Для игрового профиля понадобятся имя, дата рождения и согласие с правилами лиги.',
+    icon: UserPlus,
+  },
+  {
+    title: 'Собери команду',
+    text: 'Капитан приглашает игроков и подтверждает заявки. В заявке до 8 человек: 6 в основе и 2 запасных.',
+    icon: Users,
+  },
+  {
+    title: 'Выйди на поле',
+    text: 'Капитан записывает команду в «Игру», «Рейтинговый» или турнир месяца. Очки, голы и ассисты сразу попадают в топы.',
+    icon: Swords,
+  },
+] as const;
+
+function buildHomeFaq(map: Record<string, number>): FaqItem[] {
+  return [
+    {
+      q: 'Сколько игроков должно быть в команде?',
+      a: 'На поле выходят 6 игроков, ещё двое могут остаться в запасе — в заявке команды от 6 до 8 человек. Один игрок может состоять только в одной команде одновременно.',
+    },
+    {
+      q: 'Как записаться в игровой режим?',
+      a: 'Команду записывает капитан в разделе «Режимы»: в составе должно быть не меньше 6 игроков, запись открыта до дедлайна и пока есть свободные слоты. Отменить запись капитан тоже может сам.',
+    },
+    {
+      q: 'Как начисляются очки?',
+      a: `За гол игрок получает ${formatSigned(map.goal_player)} очка, за ассист — ${formatSigned(map.assist_player)}. Победа приносит команде ${formatSigned(map.win_team)} очков, а каждому игроку стартовой шестёрки — ещё ${formatSigned(map.win_player)}. За сухой матч вратарь, защитники и команда получают ${formatSigned(map.clean_sheet_player)} очка. Актуальные коэффициенты — в правилах лиги.`,
+    },
+    {
+      q: 'Что такое рейтинговый матч?',
+      a: `В рейтинговом режиме очки переходят от проигравшего к победителю: ${map.rating_transfer_base} очков плюс ${map.rating_transfer_per_goal} за каждый мяч разницы, но не больше ${map.rating_transfer_max} за матч. Уйти в минус нельзя, а при ничьей обе команды получают ${formatSigned(map.draw_team)} очка каждая.`,
+    },
+    {
+      q: 'Как считается рейтинг на карточке игрока?',
+      a: 'OVR — это рейтинг карточки игрока в текущем сезоне. Он складывается из голов, ассистов, набранных очков, побед, званий MVP и сухих матчей с учётом позиции. Пересчёт идёт автоматически после каждого сыгранного матча.',
+    },
+  ];
+}
 
 export default async function HomePage() {
-  const user = await getSessionUser();
-  const data = getHomeData(user?.id);
-  const modes = listModes();
-  const { season, news, topPlayers, topTeams, sponsors, upcoming, finished, tournamentsOpen, counts } = data;
+  const data = getHomeData(null);
+  const { season, topPlayers, topTeams, sponsors, upcoming, finished, counts } = data;
+  const faqItems = buildHomeFaq(getRulesData().map);
   const nextMatch = upcoming[0] ?? finished[0] ?? null;
-  const openTournament = tournamentsOpen[0] ?? null;
   const seasonDays = Math.max(0, daysLeft(season.endsAt));
-
-  const modeNumbers = ['01', '02', '03'];
-  const modeAccent = ['var(--blue-400)', 'var(--burgundy-300)', 'var(--silver-200)'];
 
   const jsonLd = {
     '@context': 'https://schema.org',
     '@type': 'SportsOrganization',
-    name: 'ТАЙМ ВРЕСТ',
-    alternateName: 'Футбольная лига «Тайм Врест» — Время борьбы',
-    sport: 'Футбол 6×6',
-    description: 'Любительская футбольная лига формата 6 на 6 с двумя запасными: рейтинг, турниры, новости и спонсорство.',
+    name: 'TIME WREST',
+    sport: 'Футбол',
+    description: 'Любительская футбольная лига.',
     url: process.env.APP_URL ?? 'http://localhost:3000',
   };
 
@@ -39,49 +71,46 @@ export default async function HomePage() {
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
 
       {/* ── HERO ── */}
-      <section className="hero">
-        <div className="hero__watermark" aria-hidden="true">6×6</div>
-        <svg aria-hidden="true" viewBox="0 0 600 600" style={{ position: 'absolute', right: '-120px', top: '40px', width: 'min(52vw, 640px)', opacity: 0.16, pointerEvents: 'none' }}>
-          <g fill="none" stroke="#cfd9e6" strokeWidth="2">
-            <rect x="30" y="30" width="540" height="540" rx="6" />
+      <section className="hero hero--home">
+        <svg aria-hidden="true" viewBox="0 0 600 600" className="hero__pitch">
+          <g fill="none" stroke="#e9e8e3" strokeWidth="1.5">
+            <rect x="30" y="30" width="540" height="540" />
             <line x1="300" y1="30" x2="300" y2="570" />
             <circle cx="300" cy="300" r="92" />
-            <circle cx="300" cy="300" r="4" fill="#cfd9e6" />
+            <circle cx="300" cy="300" r="4" fill="#e9e8e3" />
             <rect x="30" y="170" width="90" height="260" />
-            <rect x="510" y="170" width="90" height="260" />
+            <rect x="480" y="170" width="90" height="260" />
             <rect x="30" y="240" width="34" height="120" />
-            <rect x="566" y="240" width="34" height="120" />
+            <rect x="536" y="240" width="34" height="120" />
           </g>
         </svg>
 
         <div className="container">
           <div className="hero__grid">
-            <div>
+            <div className="hero__content">
               <div className="hero__eyebrow">
                 <span className="live-dot" aria-hidden="true" />
                 Футбольная лига 6×6 · {season.name}
               </div>
               <h1 className="hero__title">
-                <span className="hero__title-top">ТАЙМ ВРЕСТ</span>
-                <span className="hero__title-bottom">Время борьбы</span>
+                <span className="hero__title-top">TIME <b>WREST</b></span>
               </h1>
               <p className="hero__lead">
-                Шесть на шесть, два запасных и ни одного лишнего человека в заявке. Три режима, живые очки,
-                переносы в рейтинговых матчах и Кубок каждый месяц. Здесь борьба идёт за каждое очко — до последнего тура.
+                Три режима, живые очки, переносы в рейтинговых матчах и Кубок каждый месяц.
+                Здесь борьба идёт за каждое очко — до последнего тура.
               </p>
               <div className="hero__cta">
-                <Link href="/top" className="btn btn-primary btn-lg">
-                  Смотреть топы <ArrowRight size={18} aria-hidden="true" />
+                <Link href="/modes" className="btn btn-primary btn-lg">
+                  Игровые режимы <ArrowRight size={18} aria-hidden="true" />
                 </Link>
-                <Link href={user ? '/account?tab=team' : '/register?role=player'} className="btn btn-outline btn-lg">
-                  {user ? 'Моя команда' : 'Стать игроком'}
-                </Link>
+                <Link href="/top" className="btn btn-outline btn-lg">Топы</Link>
+                <Link href="/news" className="btn btn-outline btn-lg">Новости</Link>
               </div>
               <div className="hero__stats" aria-label="Лига в цифрах">
                 <div className="hero-stat"><b>{counts.teams}</b><span>команд</span></div>
                 <div className="hero-stat"><b>{counts.players}</b><span>игроков</span></div>
-                <div className="hero-stat"><b>3</b><span>режима</span></div>
-                <div className="hero-stat"><b>{seasonDays}<small style={{ fontSize: '0.55em', fontWeight: 500 }}> дн.</small></b><span>до конца сезона</span></div>
+                <div className="hero-stat"><b>{counts.matches}</b><span>матчей сыграно</span></div>
+                <div className="hero-stat"><b>{seasonDays}<small> дн.</small></b><span>до конца сезона</span></div>
               </div>
             </div>
 
@@ -123,67 +152,67 @@ export default async function HomePage() {
                   </span>
                 </div>
                 <div className="hero-match__cta">
-                  <Link href={`/matches/${nextMatch.id}`} className="btn btn-silver">
-                    {nextMatch.status === 'scheduled' ? 'Карточка матча' : 'Смотреть матч'} <ArrowRight size={16} aria-hidden="true" />
+                  <Link href={`/matches/${nextMatch.id}`} className="btn btn-primary">
+                    {nextMatch.status === 'scheduled' ? 'К матчу' : 'Смотреть матч'} <ArrowRight size={16} aria-hidden="true" />
                   </Link>
-                  <Link href="/modes" className="btn btn-outline">Все режимы</Link>
+                  <Link href="/matches" className="btn btn-outline">Другие матчи</Link>
                 </div>
               </aside>
             ) : (
               <aside className="hero-match">
-                <div className="hero-match__label">Сезон только начался</div>
-                <h3 className="display" style={{ fontSize: '2rem', margin: '0.6rem 0' }}>Запишись первым</h3>
-                <p className="muted small">Создай команду, собери минимум 6 игроков и выбери режим — первые матчи появятся в расписании совсем скоро.</p>
-                <div className="hero-match__cta"><Link href="/register?role=player" className="btn btn-primary">Регистрация игрока</Link></div>
+                <div className="hero-match__label">Матчей пока нет</div>
+                <div className="hero-match__cta">
+                  <Link href="/modes" className="btn btn-primary">Игровые режимы <ArrowRight size={16} aria-hidden="true" /></Link>
+                  <Link href="/matches" className="btn btn-outline">Другие матчи</Link>
+                </div>
               </aside>
             )}
           </div>
         </div>
-
-        <div className="hero__ticker">
-          <div className="ticker" aria-hidden="true">
-            {[0, 1].map((dup) => (
-              <div className="ticker__track" key={dup}>
-                {['6 на 6 + 2 запасных', 'Сезон = 3 месяца', 'Гол +3 · Ассист +2 · MVP +3', 'Победа: +5 команде, +3 основе', 'Рейтинговый матч: перенос до 25 очков', 'Кубок каждый месяц', 'Топ-3 сезона — награды и трофеи'].map((t) => (
-                  <span className="ticker__item" key={t}><i />{t}</span>
-                ))}
-              </div>
-            ))}
-          </div>
-        </div>
       </section>
 
-      {/* ── НОВОСТИ ── */}
-      <section className="section">
+      {/* ── МАТЧИ ── */}
+      <section className="section section--tight">
         <div className="container">
           <div className="section-head">
             <div className="section-head__text">
-              <div className="eyebrow">Инфоповоды</div>
-              <h2 className="section-title">Последние <em>новости</em> лиги</h2>
-              <p className="section-sub">Анонсы матчей, итоги туров, ссылки на записи игр и всё, чем живёт «ТАЙМ ВРЕСТ».</p>
+              <div className="eyebrow">Расписание</div>
+              <h2 className="section-title">Матчи <em>лиги</em></h2>
             </div>
-            <Link href="/news" className="btn btn-outline">Все новости <ArrowRight size={16} aria-hidden="true" /></Link>
+            <Link href="/matches" className="btn btn-outline">Все матчи <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
-          {news.length > 0 ? (
-            <div className="grid grid-3">
-              {news.map((post) => <NewsCard key={post.id} post={post} canLike={!!user} />)}
+          <div className="grid grid-2">
+            <div className="card card-pad">
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <h3 style={{ fontSize: '1.3rem' }}>Ближайшие матчи</h3>
+                <span className="tag tag--blue">{upcoming.length}</span>
+              </div>
+              {upcoming.length > 0 ? upcoming.map((m) => <MatchListItem key={m.id} match={m} />) : (
+                <p className="small muted">Запланированных матчей пока нет.</p>
+              )}
             </div>
-          ) : (
-            <div className="empty-state"><b>Новостей пока нет</b>Следите за анонсами — первый пост появится совсем скоро.</div>
-          )}
+            <div className="card card-pad">
+              <div className="flex items-center justify-between gap-2 mb-2">
+                <h3 style={{ fontSize: '1.3rem' }}>Последние результаты</h3>
+                <span className="tag">{finished.length}</span>
+              </div>
+              {finished.length > 0 ? finished.map((m) => <MatchListItem key={m.id} match={m} />) : (
+                <p className="small muted">Матчей в этом сезоне ещё не было.</p>
+              )}
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* ── ТОПЫ ── */}
+      {/* ── ЛИДЕРЫ ── */}
       <section className="section section--alt">
         <div className="container">
           <div className="section-head">
             <div className="section-head__text">
               <div className="eyebrow">Рейтинг сезона</div>
-              <h2 className="section-title">Топы <em>игроков</em> и команд</h2>
-              <p className="section-sub">Очки пересчитываются автоматически после каждого матча. При равенстве очков — тай-брейк по голам, ассистам и количеству игр.</p>
+              <h2 className="section-title">Лидеры <em>сезона</em></h2>
             </div>
-            <Link href="/top" className="btn btn-outline">Полные таблицы <ArrowRight size={16} aria-hidden="true" /></Link>
+            <Link href="/top" className="btn btn-outline">Все топы <ArrowRight size={16} aria-hidden="true" /></Link>
           </div>
           <div className="grid grid-2">
             <div className="card card-pad">
@@ -208,7 +237,6 @@ export default async function HomePage() {
               ) : (
                 <div className="empty-state"><b>Рейтинг пуст</b>Первые очки появятся после стартовых матчей сезона.</div>
               )}
-              <Link href="/top?tab=players" className="link-arrow mt-2" style={{ display: 'inline-flex' }}>Весь рейтинг игроков <ArrowRight size={15} aria-hidden="true" /></Link>
             </div>
 
             <div className="card card-pad">
@@ -236,160 +264,74 @@ export default async function HomePage() {
               ) : (
                 <div className="empty-state"><b>Рейтинг пуст</b>Команды появятся в топе после первых сыгранных матчей.</div>
               )}
-              <Link href="/top?tab=teams" className="link-arrow mt-2" style={{ display: 'inline-flex' }}>Весь рейтинг команд <ArrowRight size={15} aria-hidden="true" /></Link>
             </div>
           </div>
         </div>
       </section>
 
-      {/* ── РЕЖИМЫ ── */}
+      {/* ── КАК ПОПАСТЬ В ИГРУ ── */}
       <section className="section">
         <div className="container">
           <div className="section-head">
             <div className="section-head__text">
-              <div className="eyebrow">Игровые режимы</div>
-              <h2 className="section-title">Три способа <em>бороться</em></h2>
-              <p className="section-sub">Капитан выбирает режим и записывает команду. В каждом — свои правила начисления очков и свой накал.</p>
+              <div className="eyebrow">Старт в лиге</div>
+              <h2 className="section-title">Как попасть <em>в игру</em></h2>
             </div>
-            <Link href="/modes" className="btn btn-outline">Все режимы <ArrowRight size={16} aria-hidden="true" /></Link>
+            <div className="section-head__aside">
+              <span className="bracket-note" aria-hidden="true">01 — 03</span>
+              <Link href="/register?role=player" className="btn btn-outline">Стать игроком <ArrowRight size={16} aria-hidden="true" /></Link>
+            </div>
           </div>
-          <div className="grid grid-3">
-            {modes.map((m, i) => (
-              <Link key={m.id} href={`/modes#${m.slug}`} className="card card-pad card-hover mode-card" style={{ display: 'flex', flexDirection: 'column', gap: '0.7rem', color: 'inherit' }}>
-                <div className="flex items-start justify-between gap-2">
-                  <span className="mode-card__num" aria-hidden="true">{modeNumbers[i] ?? `0${i + 1}`}</span>
-                  <span className="tag" style={{ color: modeAccent[i % 3], borderColor: 'var(--border-strong)' }}>{m.slotLimit} слотов</span>
-                </div>
-                <div>
-                  <h3 className="display" style={{ fontSize: '2rem', fontWeight: 700 }}>{m.name}</h3>
-                  <div className="mode-card__tagline" style={{ color: 'var(--burgundy-300)' }}>{m.tagline}</div>
-                </div>
-                <p className="small muted" style={{ flex: 1 }}>{truncate(m.description, 150)}</p>
-                <span className="link-arrow">Описание и запись <ArrowRight size={15} aria-hidden="true" /></span>
-              </Link>
-            ))}
-          </div>
+          <ol className="steps">
+            {HOW_TO_STEPS.map((step, i) => {
+              const Icon = step.icon;
+              return (
+                <li key={step.title} className="step-card">
+                  <div className="step-card__top">
+                    <span className="step-card__num" aria-hidden="true">{`0${i + 1}`}</span>
+                    <span className="step-card__icon" aria-hidden="true"><Icon size={20} /></span>
+                  </div>
+                  <h3 className="step-card__title">{step.title}</h3>
+                  <p className="step-card__text">{step.text}</p>
+                </li>
+              );
+            })}
+          </ol>
         </div>
       </section>
 
-      {/* ── КУБОК / РАСПИСАНИЕ ── */}
-      <section className="section section--tight">
-        <div className="container">
-          {openTournament && (
-            <div className="card card--cut card-pad mb-3" style={{ background: 'linear-gradient(115deg, rgba(163,19,47,0.32), rgba(11,29,58,0.92) 55%)', display: 'flex', flexWrap: 'wrap', gap: '1.2rem', alignItems: 'center', justifyContent: 'space-between' }}>
-              <div style={{ flex: '1 1 340px' }}>
-                <div className="eyebrow"><Trophy size={14} aria-hidden="true" /> Кубок месяца · запись открыта</div>
-                <h3 className="display" style={{ fontSize: 'clamp(1.9rem, 4vw, 3rem)', marginTop: '0.45rem' }}>{openTournament.title}</h3>
-                <p className="small muted" style={{ marginTop: '0.4rem', maxWidth: 560 }}>
-                  Плей-офф в один день. Призёры получают очки в общий зачёт: команды +100/+60/+30, игроки +10/+6/+3, чемпион — трофей.
-                </p>
-                <div style={{ maxWidth: 420, marginTop: '0.8rem' }}>
-                  <div className="flex items-center justify-between small">
-                    <span>Записано команд: <strong>{openTournament.registered} из {openTournament.slotLimit}</strong></span>
-                    <span className="text-burgundy">до {formatDateTime(openTournament.registrationDeadline).split(',')[0]}</span>
-                  </div>
-                  <div className={cn('slot-meter', openTournament.registered >= openTournament.slotLimit && 'is-full')}>
-                    <i style={{ width: `${Math.min(100, (openTournament.registered / openTournament.slotLimit) * 100)}%` }} />
-                  </div>
-                </div>
-              </div>
-              <div className="flex flex-col gap-2" style={{ flex: '0 0 auto' }}>
-                <Link href="/modes#tournament" className="btn btn-primary btn-lg">Записать команду <ArrowRight size={17} aria-hidden="true" /></Link>
-                <Link href="/rules#tournament" className="link-arrow" style={{ justifyContent: 'center' }}>Правила турнира</Link>
-              </div>
-            </div>
-          )}
-
-          <div className="grid grid-2">
-            <div className="card card-pad">
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <h3 style={{ fontSize: '1.3rem', display: 'flex', alignItems: 'center', gap: 8 }}><Flame size={18} aria-hidden="true" style={{ color: 'var(--burgundy-300)' }} /> Ближайшие матчи</h3>
-                <span className="tag tag--blue">Расписание</span>
-              </div>
-              {upcoming.length > 0 ? upcoming.map((m) => <MatchListItem key={m.id} match={m} />) : (
-                <p className="small muted">Запланированных матчей пока нет — они появятся после жеребьёвки и записей команд.</p>
-              )}
-            </div>
-            <div className="card card-pad">
-              <div className="flex items-center justify-between gap-2 mb-2">
-                <h3 style={{ fontSize: '1.3rem', display: 'flex', alignItems: 'center', gap: 8 }}><Target size={18} aria-hidden="true" style={{ color: 'var(--blue-300)' }} /> Последние результаты</h3>
-                <span className="tag">Сезон</span>
-              </div>
-              {finished.length > 0 ? finished.map((m) => <MatchListItem key={m.id} match={m} />) : (
-                <p className="small muted">Матчей в этом сезоне ещё не было.</p>
-              )}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* ── КАК ЭТО РАБОТАЕТ ── */}
-      <section className="section section--graphite">
+      {/* ── ЧАСТЫЕ ВОПРОСЫ ── */}
+      <section className="section section--alt">
         <div className="container">
           <div className="section-head">
             <div className="section-head__text">
-              <div className="eyebrow">Как попасть в игру</div>
-              <h2 className="section-title">От заявки до <em>первого матча</em></h2>
+              <div className="eyebrow">Новичкам</div>
+              <h2 className="section-title">Частые <em>вопросы</em></h2>
             </div>
+            <span className="bracket-note" aria-hidden="true">FAQ</span>
           </div>
-          <div className="grid grid-3">
-            {[
-              { icon: Users, num: '01', title: 'Регистрируйся', text: 'Создай аккаунт игрока или болельщика. Игрок получает спортивный профиль: позиция, номер, статистика и место в рейтинге.' },
-              { icon: Shield, num: '02', title: 'Создай команду или вступи', text: 'Капитан создаёт команду и собирает состав: основа 6 + 2 запасных. Игрок без команды подаёт заявку или принимает приглашение.' },
-              { icon: Trophy, num: '03', title: 'Играй и набирай очки', text: 'Капитан записывает команду в режим. После матча статистика попадает в систему — очки и место в топе пересчитываются автоматически.' },
-            ].map((s) => (
-              <div key={s.num} className="card card-pad card-hover">
-                <div className="flex items-center justify-between mb-2">
-                  <span style={{ display: 'inline-flex', width: 46, height: 46, alignItems: 'center', justifyContent: 'center', background: 'rgba(47,111,237,0.16)', color: 'var(--blue-300)' }}>
-                    <s.icon size={22} aria-hidden="true" />
-                  </span>
-                  <span className="display text-outline" style={{ fontSize: '2rem' }}>{s.num}</span>
-                </div>
-                <h3 style={{ fontSize: '1.4rem', marginBottom: '0.4rem' }}>{s.title}</h3>
-                <p className="small muted">{s.text}</p>
-              </div>
-            ))}
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 mt-4 card card-pad" style={{ background: 'linear-gradient(110deg, rgba(16,42,82,0.7), rgba(8,21,43,0.9))' }}>
-            <div>
-              <h3 style={{ fontSize: '1.5rem' }}>Готов выйти на поле?</h3>
-              <p className="small muted" style={{ marginTop: 4 }}>Регистрация занимает минуту. Игроки — бесплатно; для несовершеннолетних нужно согласие родителей.</p>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              <Link href="/register?role=player" className="btn btn-primary">Стать игроком</Link>
-              <Link href="/register?role=guest" className="btn btn-outline">Я болельщик</Link>
-            </div>
-          </div>
+          <FaqAccordion items={faqItems} />
+          <p className="small muted" style={{ marginTop: 18 }}>
+            Не нашли ответ? Полный регламент — в разделе <Link href="/rules" style={{ textDecoration: 'underline' }}>«Правила и очки»</Link>.
+          </p>
         </div>
       </section>
 
       {/* ── СПОНСОРЫ ── */}
-      <section className="section">
-        <div className="container">
-          <div className="section-head">
-            <div className="section-head__text">
-              <div className="eyebrow">Наши спонсоры</div>
-              <h2 className="section-title">Бренды, которые <em>с нами</em></h2>
-              <p className="section-sub">Спонсоры поддерживают команды и игроков лиги. Логотип компании или фото частного лица появляется на странице команды или игрока.</p>
-            </div>
-            <Link href="/support?tab=sponsor" className="btn btn-outline">Стать спонсором <ArrowRight size={16} aria-hidden="true" /></Link>
-          </div>
-          {sponsors.length > 0 ? <SponsorTiles sponsors={sponsors} /> : (
-            <div className="empty-state"><b>Спонсоров пока нет</b>Станьте первым партнёром лиги — расскажем о вас на всех страницах.</div>
-          )}
-          <div className="flex flex-wrap items-center justify-between gap-3 mt-3 card card-pad">
-            <div className="flex items-center gap-3">
-              <Crown size={22} aria-hidden="true" style={{ color: 'var(--burgundy-300)' }} />
-              <div>
-                <b style={{ color: 'var(--silver-50)' }}>Хотите поддержать лигу без привязки к команде?</b>
-                <div className="small muted">Разовый донат идёт на судейство, трансляции и инвентарь. Чек придёт на почту.</div>
+      {sponsors.length > 0 && (
+        <section className="section">
+          <div className="container">
+            <div className="section-head">
+              <div className="section-head__text">
+                <div className="eyebrow">Партнёры</div>
+                <h2 className="section-title">Наши <em>спонсоры</em></h2>
               </div>
+              <Link href="/support?tab=sponsor" className="btn btn-outline">Стать спонсором <ArrowRight size={16} aria-hidden="true" /></Link>
             </div>
-            <SupportButton label="Донат или спонсорство" />
+            <SponsorTiles sponsors={sponsors} />
           </div>
-        </div>
-      </section>
-
+        </section>
+      )}
     </>
   );
 }

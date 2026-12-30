@@ -138,7 +138,7 @@ export function LoginFlow({ initialRole, next, demoHints }: Props) {
 
         <div className="grid" style={{ gap: 10, marginTop: 22 }}>
           <button type="button" className={`card card-pad card-hover`} onClick={() => goStep('guest')} style={{ textAlign: 'left', cursor: 'pointer', color: 'inherit', display: 'flex', gap: 14, alignItems: 'center', borderColor: step === 'guest' ? 'var(--burgundy-400)' : undefined }}>
-            <span style={{ display: 'inline-flex', width: 46, height: 46, alignItems: 'center', justifyContent: 'center', background: 'rgba(75,139,255,0.16)', color: 'var(--blue-300)', flex: 'none' }}><HeartHandshake size={22} aria-hidden="true" /></span>
+            <span style={{ display: 'inline-flex', width: 46, height: 46, alignItems: 'center', justifyContent: 'center', background: 'rgba(255,255,255,0.05)', color: 'var(--silver-100)', flex: 'none' }}><HeartHandshake size={22} aria-hidden="true" /></span>
             <span style={{ flex: 1 }}>
               <b className="display" style={{ display: 'block', fontSize: '1.25rem', letterSpacing: '0.05em' }}>Гость · болельщик</b>
               <span className="small muted">Новости, лайки, донаты и спонсорство. Своя регистрация.</span>
@@ -146,7 +146,7 @@ export function LoginFlow({ initialRole, next, demoHints }: Props) {
             <ArrowRight size={18} aria-hidden="true" />
           </button>
           <button type="button" className={`card card-pad card-hover`} onClick={() => goStep('player')} style={{ textAlign: 'left', cursor: 'pointer', color: 'inherit', display: 'flex', gap: 14, alignItems: 'center', borderColor: step === 'player' ? 'var(--burgundy-400)' : undefined }}>
-            <span style={{ display: 'inline-flex', width: 46, height: 46, alignItems: 'center', justifyContent: 'center', background: 'rgba(194,27,60,0.2)', color: 'var(--burgundy-300)', flex: 'none' }}><UserRound size={22} aria-hidden="true" /></span>
+            <span style={{ display: 'inline-flex', width: 46, height: 46, alignItems: 'center', justifyContent: 'center', background: 'rgba(255,106,26,0.15)', color: 'var(--accent-soft)', flex: 'none' }}><UserRound size={22} aria-hidden="true" /></span>
             <span style={{ flex: 1 }}>
               <b className="display" style={{ display: 'block', fontSize: '1.25rem', letterSpacing: '0.05em' }}>Игрок</b>
               <span className="small muted">Всё для гостя + команда, статистика, трофеи и место в рейтинге.</span>
@@ -173,7 +173,7 @@ export function LoginFlow({ initialRole, next, demoHints }: Props) {
               <button type="button" className="btn btn-outline btn-sm" onClick={() => goStep('staff-code')}>Работник лиги</button>
             </div>
             <p className="tiny dim" style={{ marginTop: 10 }}>
-              Пароли: гость — Guest123!, игроки — Player123!. Для сотрудников сначала введите одноразовый код (он указан в README и в файле <code>data/seed-credentials.txt</code>), затем логин и пароль: admin / Admin123! или moderator / Moder123!.
+              Пароли: гость — Guest123!, игроки — Player123!. Для администраторов сначала введите одноразовый код (он указан в README и в файле <code>data/seed-credentials.txt</code>), затем логин и пароль: admin / Admin123! или admin2 / Admin123!.
             </p>
           </div>
         )}
@@ -246,7 +246,7 @@ export function LoginFlow({ initialRole, next, demoHints }: Props) {
             <div className="field mb-3">
               <label className="label" htmlFor="staff-code">Код работника</label>
               <input id="staff-code" className="input mono" style={{ letterSpacing: '0.12em', textTransform: 'uppercase', fontSize: '1.05rem' }} value={code} onChange={(e) => setCode(e.target.value)} placeholder="TW-XXXX-XXXX" autoComplete="one-time-code" required aria-invalid={!!fieldErrors.code} autoFocus />
-              <span className="hint">Нет кода? Его выдаёт суперадминистратор в разделе «Сотрудники» или капитан лиги.</span>
+              <span className="hint">Нет кода? Его выдаёт администратор в разделе «Сотрудники».</span>
             </div>
             <button type="submit" className="btn btn-primary btn-block btn-lg" disabled={busy || code.trim().length < 4}>
               {busy ? <Loader2 size={18} className="spin" aria-hidden="true" /> : <KeyRound size={18} aria-hidden="true" />} Проверить код

@@ -130,11 +130,11 @@ export interface NewsCoverSpec {
 export function buildNewsCoverSvg(spec: NewsCoverSpec): string {
   const id = `nc-${spec.slug}`;
   const themes: Record<string, [string, string]> = {
-    blue: ['#071a3c', '#0d3270'],
-    burgundy: ['#1a0b16', '#4a0d20'],
-    silver: ['#0c1628', '#26344b'],
-    teal: ['#05201f', '#0b3f3d'],
-    indigo: ['#0d1030', '#262a6e'],
+    blue: ['#111316', '#2b2e33'],
+    burgundy: ['#1b120c', '#4a1d07'],
+    silver: ['#15171a', '#33373d'],
+    teal: ['#0c1a18', '#1c3a35'],
+    indigo: ['#16161b', '#2c2833'],
   };
   const [bg1, bg2] = themes[spec.theme ?? 'blue'];
   const acc = spec.accent;
@@ -147,11 +147,11 @@ export function buildNewsCoverSvg(spec: NewsCoverSpec): string {
     <linearGradient id="${id}-bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="${bg1}"/>
       <stop offset="0.65" stop-color="${bg2}"/>
-      <stop offset="1" stop-color="#040b18"/>
+      <stop offset="1" stop-color="#0c0d0f"/>
     </linearGradient>
     <linearGradient id="${id}-silver" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f4f7fb"/>
-      <stop offset="1" stop-color="#aab7cc"/>
+      <stop offset="0" stop-color="#f6f5f1"/>
+      <stop offset="1" stop-color="#b9b9b3"/>
     </linearGradient>
     <radialGradient id="${id}-glow" cx="0.82" cy="0.25" r="0.65">
       <stop offset="0" stop-color="${acc}" stop-opacity="0.55"/>
@@ -173,11 +173,11 @@ export function buildNewsCoverSvg(spec: NewsCoverSpec): string {
     motif = `
     <g transform="translate(950 400)" opacity="0.95">
       <circle r="270" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="3"/>
-      <circle r="200" fill="#0a1730" fill-opacity="0.85" stroke="${acc}" stroke-width="6"/>
+      <circle r="200" fill="#111316" fill-opacity="0.85" stroke="${acc}" stroke-width="6"/>
       <circle r="200" fill="url(#${id}-glow)"/>
-      <path d="M0 -84 L80 -26 L50 70 L-50 70 L-80 -26 Z" fill="#e8eef6" fill-opacity="0.92"/>
-      <path d="M-36 -168 L0 -120 L36 -168 M-150 -52 L-88 -32 L-94 -82 M-40 104 L-92 84 L-112 136 M40 104 L92 84 L112 136 M150 -52 L88 -32 L94 -82" fill="none" stroke="#e8eef6" stroke-opacity="0.75" stroke-width="7"/>
-      <path d="M80 -26 L200 -40 M50 70 L150 150 L120 196 M-50 70 L-150 150 L-120 196 M-80 -26 L-200 -40" fill="none" stroke="#e8eef6" stroke-opacity="0.7" stroke-width="7"/>
+      <path d="M0 -84 L80 -26 L50 70 L-50 70 L-80 -26 Z" fill="#efeeea" fill-opacity="0.92"/>
+      <path d="M-36 -168 L0 -120 L36 -168 M-150 -52 L-88 -32 L-94 -82 M-40 104 L-92 84 L-112 136 M40 104 L92 84 L112 136 M150 -52 L88 -32 L94 -82" fill="none" stroke="#efeeea" stroke-opacity="0.75" stroke-width="7"/>
+      <path d="M80 -26 L200 -40 M50 70 L150 150 L120 196 M-50 70 L-150 150 L-120 196 M-80 -26 L-200 -40" fill="none" stroke="#efeeea" stroke-opacity="0.7" stroke-width="7"/>
       <circle r="270" fill="none" stroke="${acc}" stroke-width="10" stroke-dasharray="30 26" opacity="0.6"/>
     </g>`;
   } else if (m === 'trophy') {
@@ -194,9 +194,9 @@ export function buildNewsCoverSvg(spec: NewsCoverSpec): string {
   } else if (m === 'pitch') {
     motif = `
     <g transform="translate(900 375) rotate(-8)" opacity="0.6">
-      <rect x="-330" y="-230" width="660" height="460" rx="10" fill="none" stroke="#e8eef6" stroke-opacity="0.35" stroke-width="5"/>
-      <line x1="0" y1="-230" x2="0" y2="230" stroke="#e8eef6" stroke-opacity="0.35" stroke-width="5"/>
-      <circle r="84" fill="none" stroke="#e8eef6" stroke-opacity="0.38" stroke-width="5"/>
+      <rect x="-330" y="-230" width="660" height="460" rx="10" fill="none" stroke="#efeeea" stroke-opacity="0.35" stroke-width="5"/>
+      <line x1="0" y1="-230" x2="0" y2="230" stroke="#efeeea" stroke-opacity="0.35" stroke-width="5"/>
+      <circle r="84" fill="none" stroke="#efeeea" stroke-opacity="0.38" stroke-width="5"/>
       <rect x="-330" y="-100" width="90" height="200" fill="none" stroke="${acc}" stroke-opacity="0.8" stroke-width="5"/>
       <rect x="240" y="-100" width="90" height="200" fill="none" stroke="${acc}" stroke-opacity="0.8" stroke-width="5"/>
       <circle r="340" fill="none" stroke="${acc}" stroke-opacity="0.5" stroke-width="4" stroke-dasharray="14 18"/>
@@ -205,7 +205,7 @@ export function buildNewsCoverSvg(spec: NewsCoverSpec): string {
     motif = `
     <g opacity="0.9">
       <path d="M700 750 L1200 250 L1200 370 L830 750 Z" fill="${acc}" opacity="0.85"/>
-      <path d="M640 750 L1200 180 L1200 230 L720 750 Z" fill="#e8eef6" opacity="0.35"/>
+      <path d="M640 750 L1200 180 L1200 230 L720 750 Z" fill="#efeeea" opacity="0.35"/>
       <path d="M860 750 L1200 400 L1200 450 L910 750 Z" fill="${acc}" opacity="0.45"/>
     </g>`;
   } else {
@@ -213,7 +213,7 @@ export function buildNewsCoverSvg(spec: NewsCoverSpec): string {
     <g opacity="0.85">
       <path d="M760 0 L1200 0 L1200 750 L980 750 Z" fill="${acc}" opacity="0.2"/>
       <path d="M900 0 L1200 0 L1200 420 Z" fill="${acc}" opacity="0.32"/>
-      <path d="M690 0 L760 0 L1000 750 L920 750 Z" fill="#e8eef6" opacity="0.14"/>
+      <path d="M690 0 L760 0 L1000 750 L920 750 Z" fill="#efeeea" opacity="0.14"/>
     </g>`;
   }
 
@@ -248,12 +248,11 @@ export function buildNewsCoverSvg(spec: NewsCoverSpec): string {
   <path d="M72 522 H420" stroke="${acc}" stroke-width="7"/>
   ${title}
   <g transform="translate(72 690)">
-    <text x="0" y="0" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-style="italic" font-size="25" fill="#e8eef6" letter-spacing="2">ТАЙМ ВРЕСТ</text>
-    <text x="222" y="0" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="20" fill="#8fa1bd" letter-spacing="3">/ ВРЕМЯ БОРЬБЫ</text>
+    <text x="0" y="0" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-style="italic" font-size="25" fill="#efeeea" letter-spacing="2">TIME WREST</text>
   </g>
   <g transform="translate(1010 668)">
-    <rect x="0" y="0" width="120" height="52" fill="none" stroke="#e8eef6" stroke-opacity="0.45" stroke-width="2.5"/>
-    <text x="60" y="37" text-anchor="middle" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-style="italic" font-size="30" fill="#e8eef6">6×6</text>
+    <rect x="0" y="0" width="120" height="52" fill="none" stroke="#efeeea" stroke-opacity="0.45" stroke-width="2.5"/>
+    <text x="60" y="37" text-anchor="middle" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-style="italic" font-size="30" fill="#efeeea">6×6</text>
   </g>
 </svg>`;
 }
@@ -270,11 +269,11 @@ export function buildSponsorLogoSvg(s: SponsorLogoSpec): string {
   const id = `sp-${s.slug}`;
   let icon = '';
   if (s.shape === 'bolt') icon = `<path d="M86 28 L44 108 H74 L58 172 L118 84 H84 L102 28 Z" fill="${s.accent}"/>`;
-  else if (s.shape === 'hex') icon = `<path d="M80 26 L128 54 V110 L80 138 L32 110 V54 Z" fill="none" stroke="${s.accent}" stroke-width="12"/><path d="M80 56 L104 70 V98 L80 112 L56 98 V70 Z" fill="#e8eef6"/>`;
-  else if (s.shape === 'wave') icon = `<path d="M24 120 C44 60 66 60 80 96 C94 132 112 132 136 64" fill="none" stroke="${s.accent}" stroke-width="14" stroke-linecap="square"/><path d="M24 150 C44 90 66 90 80 126 C94 162 112 162 136 94" fill="none" stroke="#e8eef6" stroke-opacity="0.45" stroke-width="8"/>`;
-  else if (s.shape === 'person') icon = `<circle cx="80" cy="80" r="54" fill="none" stroke="${s.accent}" stroke-width="10"/><circle cx="80" cy="66" r="20" fill="#e8eef6"/><path d="M44 122 C54 96 106 96 116 122" fill="#e8eef6"/>`;
+  else if (s.shape === 'hex') icon = `<path d="M80 26 L128 54 V110 L80 138 L32 110 V54 Z" fill="none" stroke="${s.accent}" stroke-width="12"/><path d="M80 56 L104 70 V98 L80 112 L56 98 V70 Z" fill="#efeeea"/>`;
+  else if (s.shape === 'wave') icon = `<path d="M24 120 C44 60 66 60 80 96 C94 132 112 132 136 64" fill="none" stroke="${s.accent}" stroke-width="14" stroke-linecap="square"/><path d="M24 150 C44 90 66 90 80 126 C94 162 112 162 136 94" fill="none" stroke="#efeeea" stroke-opacity="0.45" stroke-width="8"/>`;
+  else if (s.shape === 'person') icon = `<circle cx="80" cy="80" r="54" fill="none" stroke="${s.accent}" stroke-width="10"/><circle cx="80" cy="66" r="20" fill="#efeeea"/><path d="M44 122 C54 96 106 96 116 122" fill="#efeeea"/>`;
   else if (s.shape === 'diamond') icon = `<path d="M80 26 L138 84 L80 142 L22 84 Z" fill="${s.accent}"/><path d="M80 52 L108 84 L80 116 L52 84 Z" fill="#07152e"/>`;
-  else icon = `<path d="M80 26 L132 46 V88 C132 116 110 134 80 146 C50 134 28 116 28 88 V46 Z" fill="none" stroke="${s.accent}" stroke-width="11"/><path d="M56 86 L74 104 L106 68" fill="none" stroke="#e8eef6" stroke-width="10"/>`;
+  else icon = `<path d="M80 26 L132 46 V88 C132 116 110 134 80 146 C50 134 28 116 28 88 V46 Z" fill="none" stroke="${s.accent}" stroke-width="11"/><path d="M56 86 L74 104 L106 68" fill="none" stroke="#efeeea" stroke-width="10"/>`;
 
   const titleLen = s.title.length;
   const fs = titleLen > 14 ? 42 : titleLen > 10 ? 48 : 54;
@@ -282,13 +281,13 @@ export function buildSponsorLogoSvg(s: SponsorLogoSpec): string {
   <defs>
     <linearGradient id="${id}-t" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="1" stop-color="#b8c5d9"/>
+      <stop offset="1" stop-color="#b9b8b2"/>
     </linearGradient>
   </defs>
   <g transform="translate(26 34)">${icon}</g>
   <text x="196" y="112" font-family="'Arial Black', Impact, Arial, sans-serif" font-weight="900" font-style="italic" font-size="${fs}" fill="url(#${id}-t)">${esc(s.title)}</text>
   <text x="198" y="152" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="4" fill="${s.accent}">${esc(s.subtitle.toUpperCase())}</text>
-  <rect x="198" y="168" width="72" height="5" fill="#e8eef6" opacity="0.5"/>
+  <rect x="198" y="168" width="72" height="5" fill="#efeeea" opacity="0.5"/>
 </svg>`;
 }
 

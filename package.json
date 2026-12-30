@@ -2,7 +2,7 @@
   "name": "time-wrest-league",
   "version": "1.0.0",
   "private": true,
-  "description": "ТАЙМ ВРЕСТ — сайт футбольной лиги 6х6 (время борьбы)",
+  "description": "TIME WREST — сайт футбольной лиги 6х6",
   "engines": {
     "node": ">=22.5"
   },
@@ -16,12 +16,13 @@
     "predev": "node --env-file-if-exists=.env.local --import tsx scripts/ensure-db.ts",
     "season:rollover": "node --env-file-if-exists=.env.local --import tsx scripts/season-rollover.ts",
     "admin:code": "node --env-file-if-exists=.env.local --import tsx scripts/admin-code.ts",
+    "vk:test": "node --env-file-if-exists=.env.local --import tsx scripts/vk-test.ts",
     "backup": "node --env-file-if-exists=.env.local --import tsx scripts/backup.ts",
     "test": "vitest run",
     "test:e2e": "node --env-file-if-exists=.env.local --import tsx tests/e2e/run.ts"
   },
   "dependencies": {
-    "@fontsource/montserrat": "6.0.1",
+    "@fontsource/inter": "6.0.1",
     "@fontsource/oswald": "6.0.1",
     "bcryptjs": "3.0.3",
     "lucide-react": "1.96.0",

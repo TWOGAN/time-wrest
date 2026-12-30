@@ -6,8 +6,8 @@ import { formatDate, monthName, cn } from '@/lib/format';
 import { Avatar } from '@/components/Avatar';
 
 export const metadata: Metadata = {
-  title: 'Зал славы и архив сезонов',
-  description: 'Архив прошлых сезонов футбольной лиги «ТАЙМ ВРЕСТ»: чемпионы, призёры, лучшие игроки и обладатели кубков. Итоги сезонов сохраняются перед обнулением очков.',
+  title: 'Архив сезонов',
+  description: 'Архив прошлых сезонов футбольной лиги «TIME WREST»: чемпионы, призёры, лучшие игроки и обладатели кубков.',
 };
 
 export default function HallOfFamePage() {
@@ -19,20 +19,15 @@ export default function HallOfFamePage() {
     <>
       <section className="page-head">
         <div className="container">
-          <div className="breadcrumbs"><Link href="/">Главная</Link><span className="sep">/</span><span>Зал славы</span></div>
-          <div className="eyebrow">История лиги</div>
-          <h1 className="page-head__title">Зал <span className="text-burgundy">славы</span></h1>
-          <p className="page-head__sub">
-            Каждый сезон длится три месяца. Перед обнулением очков итоги навсегда сохраняются здесь: чемпионы, призёры, лучшие игроки
-            и обладатели месячных кубков. Победители получают награды и трофеи.
-          </p>
+          <div className="breadcrumbs"><Link href="/">Главная</Link><span className="sep">/</span><span>Архив сезонов</span></div>
+          <h1 className="page-head__title">Архив <span className="text-burgundy">сезонов</span></h1>
         </div>
       </section>
 
       <section className="section section--tight">
         <div className="container">
           {current && (
-            <div className="card card--cut card-pad mb-3" style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center', justifyContent: 'space-between', background: 'linear-gradient(110deg, rgba(16,42,82,.75), rgba(8,21,43,.92))' }}>
+            <div className="card card--cut card-pad mb-3" style={{ display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center', justifyContent: 'space-between', background: 'linear-gradient(110deg, rgba(24,26,30,.96), rgba(18,20,23,.92))' }}>
               <div>
                 <div className="eyebrow">Сезон идёт прямо сейчас</div>
                 <h2 className="display" style={{ fontSize: 'clamp(1.6rem, 3.4vw, 2.4rem)', margin: '6px 0 4px' }}>{current.name}</h2>
@@ -70,7 +65,7 @@ export default function HallOfFamePage() {
                     </div>
 
                     {champion && (
-                      <div className="card card-pad mb-3" style={{ background: 'linear-gradient(110deg, rgba(163,19,47,.3), rgba(11,29,58,.9) 60%)', display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center' }}>
+                      <div className="card card-pad mb-3" style={{ background: 'linear-gradient(110deg, rgba(255,106,26,.2), rgba(19,21,24,.94) 60%)', display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'center' }}>
                         {champion.logoUrl && (
                           // eslint-disable-next-line @next/next/no-img-element
                           <img src={champion.logoUrl} alt={`Герб команды ${champion.name}`} width={86} height={94} style={{ objectFit: 'contain' }} />

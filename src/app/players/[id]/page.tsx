@@ -3,9 +3,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { ArrowRight, Calendar, Crown, Medal, Shield, Star, Target } from 'lucide-react';
 import { getPlayerProfile } from '@/lib/data';
+import { getSessionUser } from '@/lib/auth';
+import { hasPermission } from '@/lib/permissions';
 import { formatDate, formatDateTimeShort, cn, POSITIONS } from '@/lib/format';
-import { Avatar } from '@/components/Avatar';
 import { SponsorTiles } from '@/components/SponsorTiles';
+import { AdminPlayerQuickEdit } from '@/components/admin/AdminPlayerQuickEdit';
+import { PlayerCard } from '@/components/PlayerCard';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -13,53 +16,116 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!data) return { title: 'Игрок не найден' };
   return {
     title: `${data.player.name} — игрок${data.team ? ` команды «${data.team.name}»` : ''}`,
-    description: `Профиль игрока ${data.player.name} в лиге «ТАЙМ ВРЕСТ»: очки, голы, ассисты, матчи, трофеи, место в рейтинге и спонсоры.`,
+    description: `Профиль игрока ${data.player.name} в лиге «TIME WREST»: карточка игрока, очки, голы, ассисты, матчи, трофеи, место в рейтинге и спонсоры.`,
   };
+}
+
+function formatRate(value: number): string {
+  return value.toFixed(2).replace('.', ',');
 }
 
 export default async function PlayerPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
   const data = getPlayerProfile(Number(id));
   if (!data) notFound();
+  const user = await getSessionUser();
+  const canEdit = hasPermission(user, 'teams.manage');
   const { player, team, rating, sponsors, trophies, recentMatches, season, archiveHistory } = data;
+
+  const matches = rating.matches;
+  const goalContribPerMatch = matches > 0 ? (rating.goals + rating.assists) / matches : 0;
+  const winPct = matches > 0 ? Math.round((rating.wins / matches) * 100) : 0;
 
   return (
     <>
-      <section className="profile-hero">
+      <section className="player-showcase">
         <div className="container">
           <div className="breadcrumbs">
             <Link href="/">Главная</Link><span className="sep">/</span><Link href="/top?tab=players">Игроки</Link><span className="sep">/</span><span>{player.name}</span>
           </div>
-          <div className="profile-hero__grid">
-            <Avatar name={player.name} src={player.avatarUrl} size="xl" />
-            <div className="profile-hero__info">
-              <div className="flex flex-wrap items-center gap-2">
+
+          <div className="player-showcase__grid">
+            <div className="player-showcase__card">
+              <PlayerCard
+                name={player.name}
+                position={player.position}
+                number={player.number}
+                avatarUrl={player.avatarUrl}
+                teamName={team?.name ?? null}
+                teamLogoUrl={team?.logoUrl ?? null}
+                isCaptain={!!team?.isCaptain}
+                stats={{ ...rating, position: player.position }}
+                seasonLabel={season.name}
+              />
+              <p className="player-card-note">
+                OVR — рейтинг карточки сезона: голы, ассисты, очки, победы и MVP. Пересчитывается после каждого матча.
+              </p>
+            </div>
+
+            <div className="player-showcase__info">
+              <div className="eyebrow">Профиль игрока</div>
+              <h1 className="player-showcase__name">{player.name}</h1>
+
+              <div className="flex flex-wrap items-center gap-2" style={{ marginTop: 18 }}>
                 <span className="tag tag--blue">{POSITIONS[player.position] ?? player.position}</span>
                 {player.number != null && <span className="tag tag--silver">#{player.number}</span>}
                 {team?.isCaptain && <span className="tag tag--amber"><Crown size={12} aria-hidden="true" /> Капитан</span>}
                 {rating.rank && <span className="tag tag--burgundy">#{rating.rank} в рейтинге сезона</span>}
                 <span className="tag">В лиге с {formatDate(player.createdAt)}</span>
               </div>
-              <h1 className="profile-hero__name" style={{ marginTop: 10 }}>{player.name}</h1>
-              <div className="profile-hero__meta">
+
+              <div className="player-showcase__team">
                 {team ? (
-                  <Link href={`/teams/${team.id}`} style={{ display: 'inline-flex', alignItems: 'center', gap: 7, color: 'var(--silver-50)', fontWeight: 600, textDecoration: 'underline', textUnderlineOffset: 3 }}>
+                  <Link href={`/teams/${team.id}`} className="player-showcase__team-link">
                     {team.logoUrl && (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={team.logoUrl} alt="" width={26} height={28} style={{ objectFit: 'contain' }} />
+                      <img src={team.logoUrl} alt="" width={30} height={33} style={{ objectFit: 'contain' }} />
                     )}
-                    {team.name}{team.city ? ` · ${team.city}` : ''}
+                    <span>{team.name}{team.city ? ` · ${team.city}` : ''}</span>
+                    <ArrowRight size={15} aria-hidden="true" />
                   </Link>
                 ) : (
                   <span className="tag tag--dim">Свободный агент · без команды</span>
                 )}
-                {player.bio && <span style={{ flexBasis: '100%' }}>{player.bio}</span>}
+                {player.bio && <p className="player-showcase__bio">{player.bio}</p>}
               </div>
-            </div>
-            <div style={{ marginLeft: 'auto', textAlign: 'right' }}>
-              <div className="tiny dim uppercase" style={{ letterSpacing: '0.14em' }}>Очки в сезоне</div>
-              <div className="display" style={{ fontSize: 'clamp(2.6rem, 6vw, 4.2rem)', fontWeight: 700, lineHeight: 1 }}>{rating.points}</div>
-              <div className="small muted">{season.name}</div>
+
+              <div className="player-showcase__kpis">
+                <div className="player-showcase__kpi">
+                  <span>Очки в сезоне</span>
+                  <b>{rating.points}</b>
+                </div>
+                <div className="player-showcase__kpi">
+                  <span>Место в рейтинге</span>
+                  <b>{rating.rank ? `#${rating.rank}` : '—'}</b>
+                  {rating.rank && <small>из {rating.totalPlayers}</small>}
+                </div>
+                <div className="player-showcase__kpi">
+                  <span>Гол + пас за матч</span>
+                  <b>{matches > 0 ? formatRate(goalContribPerMatch) : '—'}</b>
+                </div>
+                <div className="player-showcase__kpi">
+                  <span>Процент побед</span>
+                  <b>{matches > 0 ? `${winPct}%` : '—'}</b>
+                </div>
+              </div>
+
+              {canEdit && (
+                <div style={{ marginTop: 18 }}>
+                  <AdminPlayerQuickEdit
+                    player={{ id: player.id, name: player.name, position: player.position, number: player.number, bio: player.bio }}
+                  />
+                </div>
+              )}
+
+              <div className="player-showcase__actions">
+                <Link href="/top?tab=players" className="btn btn-outline btn-sm">
+                  К таблице игроков <ArrowRight size={15} aria-hidden="true" />
+                </Link>
+                <Link href="/support?tab=sponsor" className="btn btn-ghost btn-sm">
+                  <Star size={15} aria-hidden="true" /> Поддержать игрока
+                </Link>
+              </div>
             </div>
           </div>
         </div>
@@ -67,6 +133,13 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
 
       <section className="section section--tight">
         <div className="container">
+          <div className="section-head section-head--compact">
+            <div className="section-head__text">
+              <div className="eyebrow">Статистика сезона</div>
+              <h2 className="section-title section-title--sm">{season.name}</h2>
+            </div>
+          </div>
+
           <div className="stat-grid mb-3">
             <div className="stat-box stat-box--accent"><b>{rating.points}</b><span>Очки</span></div>
             <div className="stat-box stat-box--blue"><b>{rating.rank ? `#${rating.rank}` : '—'}</b><span>Место в рейтинге</span></div>
@@ -180,11 +253,11 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
               <div className="card card-pad">
                 <h2 style={{ fontSize: '1.25rem', marginBottom: 8, display: 'flex', alignItems: 'center', gap: 8 }}><Shield size={17} aria-hidden="true" style={{ color: 'var(--blue-300)' }} /> Карьера</h2>
                 <ul className="small muted" style={{ display: 'grid', gap: 6, paddingLeft: '1.1em', listStyle: 'disc' }}>
-                  <li>Сезон {season.name}: {rating.points} очков, {rating.matches} матчей, {rating.goals} голов, {rating.assists} ассистов.</li>
+                  <li>{season.name}: {rating.points} очков, {rating.matches} матчей, {rating.goals} голов, {rating.assists} ассистов.</li>
                   <li>Позиция: {POSITIONS[player.position] ?? player.position}{player.number != null ? `, номер #${player.number}` : ''}.</li>
                   {team && <li>Клуб: <Link href={`/teams/${team.id}`} style={{ textDecoration: 'underline' }}>{team.name}</Link>{team.isCaptain ? ' (капитан)' : ''}.</li>}
                 </ul>
-                <Link href={`/top?tab=players`} className="link-arrow" style={{ marginTop: 12, display: 'inline-flex' }}>К таблице игроков <ArrowRight size={15} aria-hidden="true" /></Link>
+                <Link href="/top?tab=players" className="link-arrow" style={{ marginTop: 12, display: 'inline-flex' }}>К таблице игроков <ArrowRight size={15} aria-hidden="true" /></Link>
               </div>
             </aside>
           </div>

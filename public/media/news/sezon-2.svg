@@ -1,19 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" role="img" aria-label="Лига · Сезон 2: СЕЗОН 2 ВРЕМЯ БОРЬБЫ">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 750" role="img" aria-label="Лига · Сезон 2: СЕЗОН 2 TIME WREST">
   
   <defs>
     <linearGradient id="nc-sezon-2-bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#071a3c"/>
-      <stop offset="0.65" stop-color="#0d3270"/>
-      <stop offset="1" stop-color="#040b18"/>
+      <stop offset="0" stop-color="#111316"/>
+      <stop offset="0.65" stop-color="#2b2e33"/>
+      <stop offset="1" stop-color="#0c0d0f"/>
     </linearGradient>
     <linearGradient id="nc-sezon-2-silver" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f4f7fb"/>
-      <stop offset="1" stop-color="#aab7cc"/>
+      <stop offset="0" stop-color="#f6f5f1"/>
+      <stop offset="1" stop-color="#b9b9b3"/>
     </linearGradient>
     <radialGradient id="nc-sezon-2-glow" cx="0.82" cy="0.25" r="0.65">
-      <stop offset="0" stop-color="#a3132f" stop-opacity="0.55"/>
-      <stop offset="0.55" stop-color="#a3132f" stop-opacity="0.12"/>
-      <stop offset="1" stop-color="#a3132f" stop-opacity="0"/>
+      <stop offset="0" stop-color="#ff6a1a" stop-opacity="0.55"/>
+      <stop offset="0.55" stop-color="#ff6a1a" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/>
     </radialGradient>
     <pattern id="nc-sezon-2-dots" width="26" height="26" patternUnits="userSpaceOnUse">
       <circle cx="3" cy="3" r="2" fill="#ffffff" opacity="0.09"/>
@@ -24,25 +24,24 @@
   <rect width="1200" height="750" fill="url(#nc-sezon-2-dots)"/>
   
     <g opacity="0.85">
-      <path d="M760 0 L1200 0 L1200 750 L980 750 Z" fill="#a3132f" opacity="0.2"/>
-      <path d="M900 0 L1200 0 L1200 420 Z" fill="#a3132f" opacity="0.32"/>
-      <path d="M690 0 L760 0 L1000 750 L920 750 Z" fill="#e8eef6" opacity="0.14"/>
+      <path d="M760 0 L1200 0 L1200 750 L980 750 Z" fill="#ff6a1a" opacity="0.2"/>
+      <path d="M900 0 L1200 0 L1200 420 Z" fill="#ff6a1a" opacity="0.32"/>
+      <path d="M690 0 L760 0 L1000 750 L920 750 Z" fill="#efeeea" opacity="0.14"/>
     </g>
-  <path d="M0 0 H1200 V14 H0 Z" fill="#a3132f"/>
-  <rect x="72" y="64" width="14" height="34" fill="#a3132f"/>
+  <path d="M0 0 H1200 V14 H0 Z" fill="#ff6a1a"/>
+  <rect x="72" y="64" width="14" height="34" fill="#ff6a1a"/>
   <text x="102" y="92" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="27" letter-spacing="5" fill="#c9d4e5">ЛИГА · СЕЗОН 2</text>
   <g transform="translate(930 64)">
-        <path d="M-130 0 H110 L130 36 L110 72 H-130 L-150 36 Z" fill="#a3132f"/>
+        <path d="M-130 0 H110 L130 36 L110 72 H-130 L-150 36 Z" fill="#ff6a1a"/>
         <text x="-10" y="47" text-anchor="middle" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-style="italic" font-size="34" fill="#ffffff">6×6</text>
       </g>
-  <path d="M72 522 H420" stroke="#a3132f" stroke-width="7"/>
-  <text x="72" y="316" font-family="'Arial Black', Impact, 'Arial Narrow', Arial, sans-serif" font-weight="900" font-style="italic" font-size="132" letter-spacing="-2" fill="url(#nc-sezon-2-silver)">СЕЗОН 2</text><text x="72" y="445" font-family="'Arial Black', Impact, 'Arial Narrow', Arial, sans-serif" font-weight="900" font-style="italic" font-size="132" letter-spacing="-2" fill="#a3132f">ВРЕМЯ БОРЬБЫ</text>
+  <path d="M72 522 H420" stroke="#ff6a1a" stroke-width="7"/>
+  <text x="72" y="316" font-family="'Arial Black', Impact, 'Arial Narrow', Arial, sans-serif" font-weight="900" font-style="italic" font-size="132" letter-spacing="-2" fill="url(#nc-sezon-2-silver)">СЕЗОН 2</text><text x="72" y="445" font-family="'Arial Black', Impact, 'Arial Narrow', Arial, sans-serif" font-weight="900" font-style="italic" font-size="132" letter-spacing="-2" fill="#ff6a1a">TIME WREST</text>
   <g transform="translate(72 690)">
-    <text x="0" y="0" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-style="italic" font-size="25" fill="#e8eef6" letter-spacing="2">ТАЙМ ВРЕСТ</text>
-    <text x="222" y="0" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="20" fill="#8fa1bd" letter-spacing="3">/ ВРЕМЯ БОРЬБЫ</text>
+    <text x="0" y="0" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-style="italic" font-size="25" fill="#efeeea" letter-spacing="2">TIME WREST</text>
   </g>
   <g transform="translate(1010 668)">
-    <rect x="0" y="0" width="120" height="52" fill="none" stroke="#e8eef6" stroke-opacity="0.45" stroke-width="2.5"/>
-    <text x="60" y="37" text-anchor="middle" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-style="italic" font-size="30" fill="#e8eef6">6×6</text>
+    <rect x="0" y="0" width="120" height="52" fill="none" stroke="#efeeea" stroke-opacity="0.45" stroke-width="2.5"/>
+    <text x="60" y="37" text-anchor="middle" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-style="italic" font-size="30" fill="#efeeea">6×6</text>
   </g>
 </svg>

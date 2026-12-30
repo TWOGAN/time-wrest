@@ -98,7 +98,7 @@ export async function createDonation(input: DonationInput): Promise<{ publicId: 
     params.set('client_reference_id', pid);
     params.set('customer_email', input.donorEmail.trim().toLowerCase());
     params.set('line_items[0][price_data][currency]', currency.toLowerCase());
-    params.set('line_items[0][price_data][product_data][name]', 'Донат футбольной лиге ТАЙМ ВРЕСТ');
+    params.set('line_items[0][price_data][product_data][name]', 'Донат футбольной лиге TIME WREST');
     params.set('line_items[0][price_data][unit_amount]', String(Math.round(input.amount) * 100));
     params.set('line_items[0][quantity]', '1');
     params.set('metadata[public_id]', pid);
@@ -139,7 +139,7 @@ function receiptText(d: DonationRow): string {
       : 'Общий сбор лиги';
   return [
     `Чек об оплате доната`,
-    `Лига: ТАЙМ ВРЕСТ — Время борьбы`,
+    `Лига: TIME WREST`,
     `Номер операции: ${d.publicId}`,
     `Дата оплаты: ${formatDateTime(d.paidAt ?? nowIso())} (МСК)`,
     `Плательщик: ${d.isAnonymous ? 'Анонимно' : d.donorName || 'Болельщик'}`,

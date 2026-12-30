@@ -2,11 +2,11 @@
   <defs>
     <linearGradient id="sp-proforma-sport-t" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="1" stop-color="#b8c5d9"/>
+      <stop offset="1" stop-color="#b9b8b2"/>
     </linearGradient>
   </defs>
   <g transform="translate(26 34)"><path d="M80 26 L138 84 L80 142 L22 84 Z" fill="#22c1a5"/><path d="M80 52 L108 84 L80 116 L52 84 Z" fill="#07152e"/></g>
   <text x="196" y="112" font-family="'Arial Black', Impact, Arial, sans-serif" font-weight="900" font-style="italic" font-size="48" fill="url(#sp-proforma-sport-t)">PROFORMA SPORT</text>
   <text x="198" y="152" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="4" fill="#22c1a5">ЭКИПИРОВКА КОМАНДЫ</text>
-  <rect x="198" y="168" width="72" height="5" fill="#e8eef6" opacity="0.5"/>
+  <rect x="198" y="168" width="72" height="5" fill="#efeeea" opacity="0.5"/>
 </svg>

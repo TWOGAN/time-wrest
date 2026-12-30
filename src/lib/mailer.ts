@@ -22,7 +22,7 @@ export async function sendMail(input: MailInput): Promise<{ delivered: boolean; 
     nowIso(),
   );
   const key = process.env.RESEND_API_KEY;
-  const from = process.env.MAIL_FROM ?? 'ТАЙМ ВРЕСТ <no-reply@timewrest.ru>';
+  const from = process.env.MAIL_FROM ?? 'TIME WREST <no-reply@timewrest.ru>';
   if (key) {
     try {
       const res = await fetch('https://api.resend.com/emails', {

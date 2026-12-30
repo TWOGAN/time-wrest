@@ -110,7 +110,7 @@ export default async function AdminAuditPage({ searchParams }: { searchParams: P
                         {details ? (
                           <details>
                             <summary className="small" style={{ cursor: 'pointer', color: 'var(--blue-300)' }}>JSON</summary>
-                            <pre style={{ maxWidth: 420, maxHeight: 260, overflow: 'auto', fontSize: '0.7rem', background: 'rgba(4,11,24,.7)', padding: 8, borderRadius: 4, border: '1px solid var(--border)', whiteSpace: 'pre-wrap', wordBreak: 'break-word', marginTop: 6 }}>{truncate(JSON.stringify(details, null, 2), 4000)}</pre>
+                            <pre style={{ maxWidth: 420, maxHeight: 260, overflow: 'auto', fontSize: '0.7rem', background: 'rgba(10,11,13,.7)', padding: 8, borderRadius: 2, border: '1px solid var(--border)', whiteSpace: 'pre-wrap', wordBreak: 'break-word', marginTop: 6 }}>{truncate(JSON.stringify(details, null, 2), 4000)}</pre>
                           </details>
                         ) : <span className="dim">—</span>}
                       </td>

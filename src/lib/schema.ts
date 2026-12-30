@@ -1,5 +1,5 @@
 /**
- * Схема БД «ТАЙМ ВРЕСТ» (SQLite через встроенный модуль node:sqlite).
+ * Схема БД «TIME WREST» (SQLite через встроенный модуль node:sqlite).
  * Все сущности из ТЗ: users, players, teams, team_members, matches, match_events,
  * seasons, modes, tournaments, registrations, ratings, scoring_rules, news, likes,
  * sponsors, donations, admin_codes, audit_log + служебные таблицы.

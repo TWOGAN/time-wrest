@@ -2,18 +2,18 @@
   
   <defs>
     <linearGradient id="nc-orion-nabor-bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#0d1030"/>
-      <stop offset="0.65" stop-color="#262a6e"/>
-      <stop offset="1" stop-color="#040b18"/>
+      <stop offset="0" stop-color="#16161b"/>
+      <stop offset="0.65" stop-color="#2c2833"/>
+      <stop offset="1" stop-color="#0c0d0f"/>
     </linearGradient>
     <linearGradient id="nc-orion-nabor-silver" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f4f7fb"/>
-      <stop offset="1" stop-color="#aab7cc"/>
+      <stop offset="0" stop-color="#f6f5f1"/>
+      <stop offset="1" stop-color="#b9b9b3"/>
     </linearGradient>
     <radialGradient id="nc-orion-nabor-glow" cx="0.82" cy="0.25" r="0.65">
-      <stop offset="0" stop-color="#8b8cff" stop-opacity="0.55"/>
-      <stop offset="0.55" stop-color="#8b8cff" stop-opacity="0.12"/>
-      <stop offset="1" stop-color="#8b8cff" stop-opacity="0"/>
+      <stop offset="0" stop-color="#efeeea" stop-opacity="0.55"/>
+      <stop offset="0.55" stop-color="#efeeea" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#efeeea" stop-opacity="0"/>
     </radialGradient>
     <pattern id="nc-orion-nabor-dots" width="26" height="26" patternUnits="userSpaceOnUse">
       <circle cx="3" cy="3" r="2" fill="#ffffff" opacity="0.09"/>
@@ -24,28 +24,27 @@
   <rect width="1200" height="750" fill="url(#nc-orion-nabor-dots)"/>
   
     <g transform="translate(900 375) rotate(-8)" opacity="0.6">
-      <rect x="-330" y="-230" width="660" height="460" rx="10" fill="none" stroke="#e8eef6" stroke-opacity="0.35" stroke-width="5"/>
-      <line x1="0" y1="-230" x2="0" y2="230" stroke="#e8eef6" stroke-opacity="0.35" stroke-width="5"/>
-      <circle r="84" fill="none" stroke="#e8eef6" stroke-opacity="0.38" stroke-width="5"/>
-      <rect x="-330" y="-100" width="90" height="200" fill="none" stroke="#8b8cff" stroke-opacity="0.8" stroke-width="5"/>
-      <rect x="240" y="-100" width="90" height="200" fill="none" stroke="#8b8cff" stroke-opacity="0.8" stroke-width="5"/>
-      <circle r="340" fill="none" stroke="#8b8cff" stroke-opacity="0.5" stroke-width="4" stroke-dasharray="14 18"/>
+      <rect x="-330" y="-230" width="660" height="460" rx="10" fill="none" stroke="#efeeea" stroke-opacity="0.35" stroke-width="5"/>
+      <line x1="0" y1="-230" x2="0" y2="230" stroke="#efeeea" stroke-opacity="0.35" stroke-width="5"/>
+      <circle r="84" fill="none" stroke="#efeeea" stroke-opacity="0.38" stroke-width="5"/>
+      <rect x="-330" y="-100" width="90" height="200" fill="none" stroke="#efeeea" stroke-opacity="0.8" stroke-width="5"/>
+      <rect x="240" y="-100" width="90" height="200" fill="none" stroke="#efeeea" stroke-opacity="0.8" stroke-width="5"/>
+      <circle r="340" fill="none" stroke="#efeeea" stroke-opacity="0.5" stroke-width="4" stroke-dasharray="14 18"/>
     </g>
-  <path d="M0 0 H1200 V14 H0 Z" fill="#8b8cff"/>
-  <rect x="72" y="64" width="14" height="34" fill="#8b8cff"/>
+  <path d="M0 0 H1200 V14 H0 Z" fill="#efeeea"/>
+  <rect x="72" y="64" width="14" height="34" fill="#efeeea"/>
   <text x="102" y="92" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="27" letter-spacing="5" fill="#c9d4e5">АНОНС · НАБОР В КОМАНДУ</text>
   <g transform="translate(930 64)">
-        <path d="M-130 0 H110 L130 36 L110 72 H-130 L-150 36 Z" fill="#8b8cff"/>
+        <path d="M-130 0 H110 L130 36 L110 72 H-130 L-150 36 Z" fill="#efeeea"/>
         <text x="-10" y="47" text-anchor="middle" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-style="italic" font-size="34" fill="#ffffff">2 МЕСТА</text>
       </g>
-  <path d="M72 522 H420" stroke="#8b8cff" stroke-width="7"/>
-  <text x="72" y="316" font-family="'Arial Black', Impact, 'Arial Narrow', Arial, sans-serif" font-weight="900" font-style="italic" font-size="132" letter-spacing="-2" fill="url(#nc-orion-nabor-silver)">НАБОР</text><text x="72" y="445" font-family="'Arial Black', Impact, 'Arial Narrow', Arial, sans-serif" font-weight="900" font-style="italic" font-size="132" letter-spacing="-2" fill="#8b8cff">В «ОРИОН»</text>
+  <path d="M72 522 H420" stroke="#efeeea" stroke-width="7"/>
+  <text x="72" y="316" font-family="'Arial Black', Impact, 'Arial Narrow', Arial, sans-serif" font-weight="900" font-style="italic" font-size="132" letter-spacing="-2" fill="url(#nc-orion-nabor-silver)">НАБОР</text><text x="72" y="445" font-family="'Arial Black', Impact, 'Arial Narrow', Arial, sans-serif" font-weight="900" font-style="italic" font-size="132" letter-spacing="-2" fill="#efeeea">В «ОРИОН»</text>
   <g transform="translate(72 690)">
-    <text x="0" y="0" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-style="italic" font-size="25" fill="#e8eef6" letter-spacing="2">ТАЙМ ВРЕСТ</text>
-    <text x="222" y="0" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="20" fill="#8fa1bd" letter-spacing="3">/ ВРЕМЯ БОРЬБЫ</text>
+    <text x="0" y="0" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-style="italic" font-size="25" fill="#efeeea" letter-spacing="2">TIME WREST</text>
   </g>
   <g transform="translate(1010 668)">
-    <rect x="0" y="0" width="120" height="52" fill="none" stroke="#e8eef6" stroke-opacity="0.45" stroke-width="2.5"/>
-    <text x="60" y="37" text-anchor="middle" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-style="italic" font-size="30" fill="#e8eef6">6×6</text>
+    <rect x="0" y="0" width="120" height="52" fill="none" stroke="#efeeea" stroke-opacity="0.45" stroke-width="2.5"/>
+    <text x="60" y="37" text-anchor="middle" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-style="italic" font-size="30" fill="#efeeea">6×6</text>
   </g>
 </svg>

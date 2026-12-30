@@ -5,7 +5,7 @@ import { getSettings } from '@/lib/settings';
 
 export const metadata: Metadata = {
   title: 'Контакты',
-  description: 'Контакты футбольной лиги «ТАЙМ ВРЕСТ»: почта, телефон, адрес арены, вопросы по спонсорству, донатам и работе сайта.',
+  description: 'Контакты футбольной лиги «TIME WREST»: почта, телефон, адрес арены, вопросы по спонсорству, донатам и работе сайта.',
 };
 
 export default function ContactsPage() {
@@ -33,7 +33,7 @@ export default function ContactsPage() {
           <div className="grid grid-2">
             {items.map((it) => (
               <div key={it.title} className="card card-pad card-hover" style={{ display: 'flex', gap: 14, alignItems: 'flex-start' }}>
-                <span style={{ display: 'inline-flex', width: 48, height: 48, alignItems: 'center', justifyContent: 'center', background: 'rgba(47,111,237,0.15)', color: 'var(--blue-300)', flex: 'none' }}>
+                <span style={{ display: 'inline-flex', width: 48, height: 48, alignItems: 'center', justifyContent: 'center', background: 'rgba(255,106,26,0.12)', color: 'var(--blue-300)', flex: 'none' }}>
                   <it.icon size={22} aria-hidden="true" />
                 </span>
                 <div>
@@ -72,7 +72,7 @@ export default function ContactsPage() {
             <h2 style={{ fontSize: '1.5rem', marginBottom: 12, display: 'flex', alignItems: 'center', gap: 8 }}><MessageSquare size={19} aria-hidden="true" style={{ color: 'var(--blue-300)' }} /> Частые вопросы</h2>
             <div style={{ display: 'grid', gap: 8 }}>
               {[
-                ['Как записать команду в режим?', 'Создайте команду (или вступите в существующую), соберите минимум 6 игроков. Капитан открывает раздел «Режимы» и нажимает «Записать команду» — запись появится в списке участников.'],
+                ['Как записать команду в режим?', 'Создайте команду (или вступите в существующую), соберите минимум 6 игроков. Капитан открывает раздел «Режимы», выбирает нужный режим и нажимает «Бросить вызов» (в турнире — «Подать заявку»).'],
                 ['Сколько игроков в заявке?', 'Основа — 6 полевых/вратарь и 2 запасных, всего 8 человек. Один игрок может быть только в одной команде одновременно.'],
                 ['Как стать спонсором?', 'Заполните заявку в разделе «Поддержка → Спонсорство». Администратор свяжется с вами, согласует сумму и срок, после чего загрузит логотип — он появится на странице команды или игрока.'],
                 ['Что с моими данными?', 'Аккаунт можно удалить в настройках, а выгрузить все данные — одной кнопкой JSON в личном кабинете. Подробности — в политике конфиденциальности.'],

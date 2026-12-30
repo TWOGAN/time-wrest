@@ -1,5 +1,5 @@
 /**
- * E2E-тесты основных сценариев «ТАЙМ ВРЕСТ» (Playwright + установленный Edge/Chrome).
+ * E2E-тесты основных сценариев «TIME WREST» (Playwright + установленный Edge/Chrome).
  * Требуют запущенный сервер с демо-данными: npm run dev (или npm run start) + npm run seed.
  * Запуск: npm run test:e2e
  * Внимание: тесты создают и удаляют тестовые сущности; для чистой демо-базы после прогона выполните npm run seed.
@@ -77,6 +77,11 @@ async function login(page: Page, email: string, password: string): Promise<void>
   await page.waitForURL('**/account**', { timeout: 30000 });
 }
 
+async function openModeModal(page: Page, name: 'Игра' | 'Рейтинговый' | 'Турнир'): Promise<void> {
+  await page.locator('.mode-tile__name').filter({ hasText: new RegExp(`^${name}$`) }).click();
+  await page.waitForSelector('.modal', { timeout: 10000 });
+}
+
 async function logout(page: Page): Promise<void> {
   await page.evaluate(async () => { await fetch('/api/auth/logout', { method: 'POST' }); });
 }
@@ -143,7 +148,7 @@ async function staffLogin(page: Page, code: string, loginName: string, password:
 }
 
 async function main() {
-  console.log(`\nE2E «ТАЙМ ВРЕСТ» → ${BASE}  (запуск ${TS})\n`);
+  console.log(`\nE2E «TIME WREST» → ${BASE}  (запуск ${TS})\n`);
   try {
     const r = await fetch(BASE);
     if (!r.ok) throw new Error(String(r.status));
@@ -157,17 +162,37 @@ async function main() {
   console.log('Публичные страницы, SEO и доступность');
   {
     const { ctx, page } = await newContext(browser);
-    await step('Главная: hero, новости, топы, спонсоры, meta и JSON-LD, alt у изображений', async () => {
+    await step('Главная: TIME WREST, ближайший матч, кнопки разделов, meta и JSON-LD, alt у изображений', async () => {
       await open(page, '/');
-      check((await page.title()).includes('ТАЙМ ВРЕСТ'), 'title не содержит название лиги');
-      check((await bodyText(page)).includes('ТАЙМ ВРЕСТ'), 'hero h1 не найден');
-      check((await page.locator('.news-card').count()) >= 3, 'на главной меньше 3 новостей');
+      const homeText = await bodyText(page);
+      const homeVisible = await page.locator('main').innerText();
+      check((await page.title()).includes('TIME WREST'), 'title не содержит название лиги');
+      check(homeVisible.includes('TIME WREST'), 'название лиги не найдено на главной');
+      check(!homeVisible.includes('Время борьбы') && !homeText.includes('Время борьбы'), 'на главной остался слоган «Время борьбы»');
+      check(!homeVisible.includes('6 на 6'), 'на главной осталось описание формата 6 на 6');
+      check((await page.locator('.hero-match').count()) === 1, 'на главной нет карточки ближайшего матча');
+      check((await page.locator('.hero-match a').filter({ hasText: 'Другие матчи' }).count()) === 1, 'нет кнопки «Другие матчи»');
+      check((await page.locator('.hero-match a').filter({ hasText: 'Все режимы' }).count()) === 0, 'кнопка «Все режимы» должна быть убрана');
+      check((await page.locator('.hero-stat').count()) === 4, 'на главной нет блока «Лига в цифрах»');
+      const homeUpper = homeVisible.toUpperCase();
+      check(homeUpper.includes('МАТЧИ ЛИГИ'), 'на главной нет блока матчей');
+      check(homeUpper.includes('ЛИДЕРЫ СЕЗОНА'), 'на главной нет блока лидеров сезона');
+      check((await page.locator('.news-card').count()) === 0, 'на главной не должно быть ленты новостей');
       check((await page.locator('.sponsor-tile').count()) >= 2, 'на главной нет блока «Наши спонсоры»');
+      const navText = (await page.locator('.main-nav').textContent()) ?? '';
+      check(!navText.includes('Зал славы') && !navText.includes('Правила'), 'в основном меню остались лишние разделы');
+      check((await page.locator('.header-rules').count()) === 1, 'нет ссылки «Правила» в шапке');
       check((await page.locator('meta[name="description"]').count()) === 1, 'нет meta description');
       check((await page.locator('script[type="application/ld+json"]').count()) >= 1, 'нет JSON-LD');
       const noAlt = await page.evaluate(() => Array.from(document.images).filter((i) => !i.hasAttribute('alt')).length);
       check(noAlt === 0, `изображений без alt: ${noAlt}`);
       check((await page.locator('h1').count()) === 1, 'на странице должен быть один h1');
+      check((await page.locator('.step-card').count()) === 3, 'на главной нет блока «Как попасть в игру» из 3 шагов');
+      check((await page.locator('.faq-item').count()) >= 4, 'на главной нет блока «Частые вопросы»');
+      await page.locator('.faq-item__q').nth(1).click();
+      check((await page.locator('.faq-item__panel:not([hidden])').count()) === 1, 'в FAQ должен раскрываться ровно один вопрос');
+      await open(page, '/matches');
+      check((await page.locator('.match-row').count()) >= 5, 'на странице матчей меньше 5 записей');
     });
     await step('Новости: лента, фильтр категории, страница новости', async () => {
       await open(page, '/news');
@@ -181,7 +206,7 @@ async function main() {
       await page.waitForSelector('.article-body p');
       check((await page.locator('.article-body p').count()) >= 2, 'у новости нет текста');
     });
-    await step('Топы: подиум, вкладки, архив сезона, поиск; Зал славы', async () => {
+    await step('Топы: подиум, вкладки, архив сезона, поиск; архив сезонов', async () => {
       await open(page, '/top');
       check((await page.locator('.data-table tbody tr').count()) >= 10, 'в топе игроков меньше 10 строк');
       check((await page.locator('.podium-card').count()) === 3, 'нет подиума топ-3');
@@ -192,21 +217,44 @@ async function main() {
       await open(page, `/top?q=${encodeURIComponent('Волков')}`);
       check((await page.locator('.data-table tbody tr').count()) === 1, 'поиск по фамилии не вернул одну строку');
       await open(page, '/hall-of-fame');
-      check((await bodyText(page)).includes('Чемпион сезона'), 'в зале славы нет чемпиона');
+      check((await bodyText(page)).includes('Чемпион сезона'), 'в архиве сезонов нет чемпиона');
+      await open(page, '/rules');
+      check((await page.locator('a[href="/hall-of-fame"]').filter({ hasText: 'Архив сезонов' }).count()) >= 1, 'на странице правил нет кнопки «Архив сезонов»');
     });
-    await step('Режимы: 3 режима, 8 команд в «Игре», открытый и завершённый турниры', async () => {
+    await step('Режимы: только 3 плитки; в окне — описание и «Бросить вызов» / «Подать заявку»', async () => {
       await open(page, '/modes');
-      check((await page.locator('.mode-card').count()) === 3, 'должно быть 3 режима');
-      const text = await bodyText(page);
-      check(text.includes('Кубок января') && text.includes('Кубок декабря'), 'нет открытого/завершённого турнира');
-      check((await page.locator('#game .team-chip').count()) === 8, 'в режиме «Игра» должно быть 8 команд');
+      check((await page.locator('.mode-tile').count()) === 3, 'должно быть 3 режима');
+      const visibleText = await page.locator('main').innerText();
+      check(!visibleText.includes('Кубок января') && !visibleText.includes('Кубок декабря'), 'на странице режимов не должно быть турниров и расписаний');
+      await openModeModal(page, 'Турнир');
+      const tour = (await page.locator('.modal').textContent()) ?? '';
+      check(tour.includes('Кубок января'), 'в окне турнира нет открытого турнира');
+      check(tour.includes('Подать заявку'), 'в окне турнира нет кнопки «Подать заявку»');
+      await page.locator('.modal__close').click();
+      await openModeModal(page, 'Игра');
+      check((((await page.locator('.modal').textContent()) ?? '')).includes('Бросить вызов'), 'в окне режима нет кнопки «Бросить вызов»');
+      await page.locator('.modal__close').click();
     });
     await step('Профили команды, игрока и матча', async () => {
       await open(page, '/teams/1');
       check((await page.locator('h1').textContent() ?? '').includes('Шторм'), 'нет названия команды');
       check((await page.locator('.roster-row').count()) >= 8, 'в составе меньше 8 игроков');
+      check((await page.getByRole('button', { name: 'Редактировать команду' }).count()) === 0, 'редактирование команды видно не администратору');
       await open(page, '/players/1');
       check((await page.locator('h1').textContent() ?? '').includes('Максим Волков'), 'нет имени игрока');
+      check((await page.getByRole('button', { name: 'Редактировать игрока' }).count()) === 0, 'редактирование игрока видно не администратору');
+      const playerCard = page.locator('.pl-card');
+      check((await playerCard.count()) === 1, 'в профиле игрока нет карточки игрока');
+      const cardText = (await playerCard.textContent()) ?? '';
+      check(cardText.includes('TOTW') && cardText.includes('OVR'), 'карточка лидера сезона должна быть серии TOTW с OVR');
+      check(cardText.includes('Голы') && cardText.includes('Ассисты') && cardText.includes('Очки'), 'в карточке нет голов, ассистов и очков');
+      check((await page.locator('.player-showcase__kpi').count()) === 4, 'в шапке профиля нет 4 ключевых показателей');
+      await open(page, '/players/2');
+      const gkCard = page.locator('.pl-card');
+      check((((await gkCard.textContent()) ?? '')).includes('ВРТ'), 'карточка вратаря должна показывать позицию ВРТ');
+      check((await gkCard.getAttribute('data-tier')) === 'gold', 'вратарь с сухими матчами должен получать золотую серию');
+      await open(page, '/players/65');
+      check((await page.locator('.pl-card').getAttribute('data-tier')) === 'bronze', 'игрок без матчей должен получать бронзовую серию');
       await open(page, '/matches/16');
       check((await bodyText(page)).includes('MVP матча'), 'на странице матча нет MVP');
     });
@@ -233,11 +281,20 @@ async function main() {
     });
     await step('Мобильная вёрстка: бургер-меню и отсутствие горизонтального скролла', async () => {
       const { ctx: mctx, page: mp } = await newContext(browser, { mobile: true });
-      for (const p of ['/', '/news', '/modes', '/top', '/support']) {
+      for (const p of ['/', '/news', '/modes', '/top', '/support', '/players/1', '/players/2', '/players/64', '/teams/1', '/matches/16', '/rules']) {
         await open(mp, p);
         const overflow = await mp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         check(overflow <= 2, `горизонтальный скролл на ${p}: +${overflow}px`);
       }
+      // карточка игрока на мобильном не должна вылезать за экран
+      await open(mp, '/players/1');
+      const cardBox = await mp.locator('.pl-card').boundingBox();
+      check(!!cardBox && cardBox.x >= 0 && cardBox.x + cardBox.width <= 390, 'карточка игрока выходит за пределы мобильного экрана');
+      await open(mp, '/');
+      const faqCount = await mp.locator('.faq-item__q').count();
+      check(faqCount >= 4, 'на главной нет FAQ для проверки аккордеона');
+      await mp.locator('.faq-item__q').nth(1).click();
+      check((await mp.locator('.faq-item__q').nth(1).getAttribute('aria-expanded')) === 'true', 'аккордеон FAQ не раскрывается на мобильном');
       await open(mp, '/news', 'domcontentloaded');
       await mp.locator('.burger').click();
       await mp.waitForSelector('.mobile-menu');
@@ -356,26 +413,31 @@ async function main() {
       await open(freeP, `/teams/${newTeamId}`);
       check((await freeP.locator('.roster-row').count()) === 3, `после приглашения в составе не 3 игрока (${await freeP.locator('.roster-row').count()})`);
     });
-    await step('В составе меньше 6 игроков — запись в режим заблокирована с пояснением', async () => {
+    await step('В составе меньше 6 игроков — «Бросить вызов» заблокирована с пояснением', async () => {
       await open(cap, '/modes');
-      const game = cap.locator('#game');
-      const btn = game.locator('button').filter({ hasText: 'Записать команду' });
-      check(await btn.isDisabled(), 'кнопка записи должна быть заблокирована при составе < 6');
-      check((await game.textContent() ?? '').includes('нужно минимум 6'), 'нет пояснения про минимум 6 игроков');
+      await openModeModal(cap, 'Игра');
+      const gameModal = cap.locator('.modal');
+      const btn = gameModal.locator('button').filter({ hasText: 'Бросить вызов' });
+      check(await btn.isDisabled(), 'кнопка должна быть заблокирована при составе < 6');
+      check(((await gameModal.textContent()) ?? '').includes('нужно минимум 6'), 'нет пояснения про минимум 6 игроков');
+      await cap.locator('.modal__close').click();
     });
     await step('Капитан «Атланта» записывает и отменяет запись в «Рейтинговый»', async () => {
       const { ctx: rctx, page: rp } = await newContext(browser);
       await login(rp, 'p33@timewrest.ru', 'Player123!');
       await open(rp, '/modes');
-      const rating = rp.locator('#rating');
-      const before = await rating.locator('.team-chip').count();
-      const btn = rating.locator('button').filter({ hasText: 'Записать команду' });
+      await openModeModal(rp, 'Рейтинговый');
+      const ratingModal = rp.locator('.modal');
+      const btn = ratingModal.locator('button').filter({ hasText: 'Бросить вызов' });
       check(await btn.isEnabled(), 'капитан «Атланта» должен иметь возможность записать команду в рейтинг');
       await btn.click();
-      await rp.waitForSelector('.alert--success', { timeout: 10000 });
-      await rp.waitForFunction((n) => document.querySelectorAll('#rating .team-chip').length === n + 1, before, { timeout: 10000 });
-      await rp.locator('#rating button').filter({ hasText: 'Отменить запись' }).click();
-      await rp.waitForFunction((n) => document.querySelectorAll('#rating .team-chip').length === n, before, { timeout: 15000 });
+      await rp.waitForFunction(() => Array.from(document.querySelectorAll('.modal button')).some((b) => (b.textContent ?? '').includes('Отменить запись')), undefined, { timeout: 10000 });
+      await ratingModal.locator('button').filter({ hasText: 'Отменить запись' }).click();
+      await rp.waitForFunction(() => {
+        const m = document.querySelector('.modal');
+        return !!m && Array.from(m.querySelectorAll('button')).some((b) => (b.textContent ?? '').includes('Бросить вызов') && !b.hasAttribute('disabled'));
+      }, undefined, { timeout: 15000 });
+      await rp.locator('.modal__close').click();
       await rctx.close();
     });
     await capCtx.close(); await plCtx.close(); await freeCtx.close();
@@ -457,6 +519,28 @@ async function main() {
         check(status === 200, `${p} вернул ${status}`);
         check(!(await bodyText(admin)).includes('Что-то пошло не по плану'), `${p}: сработал error boundary`);
       }
+    });
+
+    await step('Админ редактирует игрока и команду прямо из их профилей', async () => {
+      await open(admin, '/players/1');
+      await admin.getByRole('button', { name: 'Редактировать игрока' }).click();
+      await admin.waitForSelector('#pqe-bio');
+      const bio = `E2E-био-${TS}`;
+      await admin.fill('#pqe-bio', bio);
+      await admin.locator('.modal button[type=submit]').click();
+      await admin.waitForFunction((m) => !document.querySelector('.modal') && (document.body.textContent ?? '').includes(m as string), bio, { timeout: 15000 });
+      await open(admin, '/players/1');
+      check((await bodyText(admin)).includes(bio), 'новое «О себе» не сохранилось в профиле игрока');
+
+      await open(admin, '/teams/1');
+      await admin.getByRole('button', { name: 'Редактировать команду' }).click();
+      await admin.waitForSelector('#tqe-city');
+      const city = `Город-${TS}`;
+      await admin.fill('#tqe-city', city);
+      await admin.locator('.modal button[type=submit]').click();
+      await admin.waitForFunction((c) => !document.querySelector('.modal') && (document.body.textContent ?? '').includes(c as string), city, { timeout: 15000 });
+      await open(admin, '/teams/1');
+      check((await bodyText(admin)).includes(city), 'новый город не сохранился в профиле команды');
     });
 
     await step('Матч: создание через редактор → очки в топах пересчитываются автоматически', async () => {
@@ -620,50 +704,53 @@ async function main() {
     await adminCtx.close();
   }
 
-  // ── 6. RBAC: модератор ──────────────────────────────────────────────────
-  console.log('\nRBAC сотрудников (модератор)');
+  // ── 6. Единый уровень администратора ────────────────────────────────────
+  console.log('\nСотрудники: единый уровень администратора');
   {
     const { ctx: adminCtx, page: admin } = await newContext(browser);
-    const { ctx: modCtx, page: mod } = await newContext(browser);
-    const loginName = `e2e_mod_${TS}`;
+    const { ctx: secondCtx, page: second } = await newContext(browser);
+    const loginName = `e2e_admin_${TS}`;
     let code = '';
-    await step('Админ создаёт модератора с паролем и получает одноразовый код', async () => {
+    await step('Админ создаёт второго администратора и получает одноразовый код', async () => {
       await staffLogin(admin, freshAdminCode('admin'), 'admin', 'Admin123!');
       await open(admin, '/admin/staff?add=1');
-      await admin.fill('#st-name', `E2E Модератор ${TS}`);
+      await admin.fill('#st-name', `E2E Админ ${TS}`);
       await admin.fill('#st-email', `${loginName}@test.local`);
       await admin.fill('#st-login', loginName);
-      await admin.fill('#st-pass', 'Moderpass1');
-      await admin.locator('#st-level').selectOption('moderator');
+      await admin.fill('#st-pass', 'Secondpass1');
+      check((await admin.locator('#st-level').count()) === 0, 'выбор уровня доступа должен быть убран');
       await admin.locator('button[type=submit]').filter({ hasText: 'Создать и выдать код' }).click();
       await admin.waitForFunction(() => /TW-[A-Z0-9]{4}-[A-Z0-9]{4}/.test(document.body.textContent ?? ''), undefined, { timeout: 15000 });
       code = /TW-[A-Z0-9]{4}-[A-Z0-9]{4}/.exec(await bodyText(admin))?.[0] ?? '';
-      check(code.length > 5, 'код модератора не найден');
+      check(code.length > 5, 'код администратора не найден');
       await admin.waitForTimeout(900);
       const rowText = (await admin.locator('tbody tr').filter({ hasText: loginName }).first().textContent()) ?? '';
       check(rowText.includes('Активен'), `код не отмечен активным в таблице сотрудников: ${rowText.slice(0, 160)}`);
     });
-    await step('Модератор входит, видит новости, но не имеет доступа к матчам и сотрудникам', async () => {
-      await staffLogin(mod, code, loginName, 'Moderpass1');
-      const text = await bodyText(mod);
-      check(text.includes('Новости'), 'модератор не видит раздел новостей');
-      check(!text.includes('Матчи и статистика'), 'в меню модератора есть матчи');
-      check(!text.includes('Сотрудники'), 'в меню модератора есть сотрудники');
-      await open(mod, '/admin/matches', 'domcontentloaded');
-      await mod.waitForTimeout(300);
-      check(mod.url().includes('denied=1') || mod.url().endsWith('/admin'), `модератор попал в матчи: ${mod.url()}`);
-      await open(mod, '/admin/news/new');
-      check((await mod.locator('#ne-title').count()) === 1, 'модератор не может открыть редактор новостей');
+    await step('Второй администратор входит и имеет доступ ко всем разделам, включая матчи, сотрудников, досье и сезоны', async () => {
+      await staffLogin(second, code, loginName, 'Secondpass1');
+      const text = await bodyText(second);
+      check(text.includes('Обзор лиги'), 'второй администратор не попал в обзор');
+      for (const section of ['Матчи и статистика', 'Новости', 'Сотрудники', 'Режимы и турниры', 'Досье и правила', 'Сезоны и архив']) {
+        check(text.includes(section), `в меню администратора нет раздела «${section}»`);
+      }
+      for (const p of ['/admin/matches', '/admin/staff', '/admin/rules', '/admin/seasons', '/admin/audit']) {
+        const status = await open(second, p, 'domcontentloaded');
+        await second.waitForTimeout(250);
+        check(status === 200 && !second.url().includes('denied=1'), `администратор не может открыть ${p}: ${status} ${second.url()}`);
+      }
+      await open(second, '/admin/news/new');
+      check((await second.locator('#ne-title').count()) === 1, 'администратор не может открыть редактор новостей');
     });
-    await step('Админ удаляет тестового модератора', async () => {
+    await step('Админ удаляет тестового администратора', async () => {
       await open(admin, '/admin/staff');
       const row = admin.locator('tbody tr').filter({ hasText: loginName });
-      check((await row.count()) === 1, 'модератор не найден в списке');
+      check((await row.count()) === 1, 'администратор не найден в списке');
       await row.locator('button').filter({ hasText: 'Удалить' }).click();
       await admin.waitForSelector('.alert--success', { timeout: 10000 });
       await admin.waitForFunction((t) => !Array.from(document.querySelectorAll('tbody tr')).some((tr) => (tr.textContent ?? '').includes(t as string)), loginName, { timeout: 15000 });
     });
-    await adminCtx.close(); await modCtx.close();
+    await adminCtx.close(); await secondCtx.close();
   }
 
   await browser.close();

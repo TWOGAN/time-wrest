@@ -26,18 +26,14 @@ export const ALL_PERMISSIONS: Permission[] = [
 ];
 
 /**
- * Разделение прав (ТЗ 3.3, опционально):
- *  - superadmin — всё, включая досье коэффициентов, завершение сезона и управление суперадминами;
- *  - admin — матчи, новости, пользователи, работники (кроме суперадминов), спонсоры, команды, режимы, аудит;
- *  - moderator — только редактор новостей.
+ * Единый уровень доступа: любой сотрудник (роль admin) — администратор с полным набором прав.
+ * Ключи superadmin / moderator оставлены только для совместимости со старыми записями в БД.
+ * Топы рейтинга считаются автоматически из статистики матчей и вручную не редактируются.
  */
 export const LEVEL_PERMISSIONS: Record<string, Permission[]> = {
   superadmin: ALL_PERMISSIONS,
-  admin: [
-    'news.manage', 'matches.manage', 'users.manage', 'staff.manage', 'sponsors.manage',
-    'teams.manage', 'modes.manage', 'tournaments.manage', 'audit.view',
-  ],
-  moderator: ['news.manage'],
+  admin: ALL_PERMISSIONS,
+  moderator: ALL_PERMISSIONS,
 };
 
 export interface PermissionUser {

@@ -2,11 +2,11 @@
   <defs>
     <linearGradient id="sp-temp-coffee-t" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="1" stop-color="#b8c5d9"/>
+      <stop offset="1" stop-color="#b9b8b2"/>
     </linearGradient>
   </defs>
-  <g transform="translate(26 34)"><path d="M24 120 C44 60 66 60 80 96 C94 132 112 132 136 64" fill="none" stroke="#e0a84a" stroke-width="14" stroke-linecap="square"/><path d="M24 150 C44 90 66 90 80 126 C94 162 112 162 136 94" fill="none" stroke="#e8eef6" stroke-opacity="0.45" stroke-width="8"/></g>
+  <g transform="translate(26 34)"><path d="M24 120 C44 60 66 60 80 96 C94 132 112 132 136 64" fill="none" stroke="#e0a84a" stroke-width="14" stroke-linecap="square"/><path d="M24 150 C44 90 66 90 80 126 C94 162 112 162 136 94" fill="none" stroke="#efeeea" stroke-opacity="0.45" stroke-width="8"/></g>
   <text x="196" y="112" font-family="'Arial Black', Impact, Arial, sans-serif" font-weight="900" font-style="italic" font-size="48" fill="url(#sp-temp-coffee-t)">КОФЕЙНЯ ТЕМП</text>
   <text x="198" y="152" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="4" fill="#e0a84a">ЗАРЯД НА МАТЧ</text>
-  <rect x="198" y="168" width="72" height="5" fill="#e8eef6" opacity="0.5"/>
+  <rect x="198" y="168" width="72" height="5" fill="#efeeea" opacity="0.5"/>
 </svg>

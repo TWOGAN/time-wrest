@@ -3,6 +3,7 @@ import { route, ok, parseBody, getIp } from '@/lib/api';
 import { enforceRateLimit } from '@/lib/rate-limit';
 import { createDonation } from '@/lib/payments';
 import { formatMoney } from '@/lib/format';
+import { notifyVkNewDonation } from '@/lib/vk';
 
 const schema = z.object({
   donorName: z.string().trim().max(80).optional().nullable(),
@@ -28,6 +29,18 @@ export const POST = route(async (req) => {
     targetType: body.targetType ?? 'league',
     targetTeamId: body.targetTeamId ?? null,
     targetPlayerId: body.targetPlayerId ?? null,
+  });
+  await notifyVkNewDonation({
+    publicId: res.publicId,
+    donorName: body.donorName ?? null,
+    donorEmail: body.donorEmail,
+    isAnonymous: !!body.isAnonymous,
+    amount: body.amount,
+    targetType: body.targetType ?? 'league',
+    targetTeamId: body.targetTeamId ?? null,
+    targetPlayerId: body.targetPlayerId ?? null,
+    message: body.message ?? null,
+    provider: res.provider,
   });
   return ok({
     ...res,

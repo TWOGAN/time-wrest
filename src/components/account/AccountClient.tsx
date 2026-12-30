@@ -59,7 +59,7 @@ export function AccountClient({ data, initialTab }: { data: AccountData; initial
     <div>
       {/* Шапка профиля */}
       <div className="card card--cut card-pad mb-3" style={{ padding: 0, overflow: 'hidden' }}>
-        <div style={{ height: 86, background: 'linear-gradient(110deg, rgba(47,111,237,.55), rgba(11,29,58,.9) 55%, rgba(163,19,47,.55))', position: 'relative' }}>
+        <div style={{ height: 86, background: 'linear-gradient(110deg, #2a2d32, #15171a 55%, #3a1c0d)', position: 'relative' }}>
           <div style={{ position: 'absolute', inset: 0, backgroundImage: 'repeating-linear-gradient(-45deg, rgba(255,255,255,.05) 0 2px, transparent 2px 18px)' }} aria-hidden="true" />
         </div>
         <div style={{ padding: '0 1.4rem 1.4rem', marginTop: -46, display: 'flex', flexWrap: 'wrap', gap: '1rem', alignItems: 'flex-end', position: 'relative' }}>
@@ -136,7 +136,7 @@ function OverviewTab({ data, onUpgrade, busy, onRegenerateCode, onGoTeam }: { da
   return (
     <div style={{ display: 'grid', gap: 'clamp(14px, 2vw, 20px)' }}>
       {!player && (
-        <div className="card card-pad" style={{ background: 'linear-gradient(110deg, rgba(163,19,47,.28), rgba(11,29,58,.9) 60%)' }}>
+        <div className="card card-pad" style={{ background: 'linear-gradient(110deg, rgba(255,106,26,.2), rgba(19,21,24,.94) 60%)' }}>
           <h3 style={{ fontSize: '1.4rem', marginBottom: 6 }}>Вы в лиге как гость</h3>
           <p className="small muted" style={{ marginBottom: 12 }}>
             Вам доступны новости, лайки, донаты и спонсорство. Активируйте игровой профиль — и сможете создать команду или вступить в существующую, получать статистику и место в рейтинге.

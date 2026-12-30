@@ -6,7 +6,7 @@ import { ADMIN_LEVEL_LABELS } from '@/lib/format';
 import { AdminShell } from '@/components/admin/AdminShell';
 
 export const metadata: Metadata = {
-  title: { default: 'Админ-панель', template: '%s — Админ-панель · ТАЙМ ВРЕСТ' },
+  title: { default: 'Админ-панель', template: '%s — Админ-панель · TIME WREST' },
   robots: { index: false, follow: false },
 };
 

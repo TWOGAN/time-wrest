@@ -1,4 +1,4 @@
-# ТАЙМ ВРЕСТ — production-образ (Next.js 16 + встроенный node:sqlite)
+# TIME WREST — production-образ (Next.js 16 + встроенный node:sqlite)
 FROM node:24-alpine
 
 WORKDIR /app

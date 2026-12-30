@@ -65,14 +65,14 @@ export function SupportButton({ className, label = 'Поддержать', compa
             {step === 'choose' && (
               <>
                 <div className="eyebrow">Поддержка лиги</div>
-                <h2 id="support-modal-title" className="modal__title" style={{ marginTop: 8 }}>Поддержать «Тайм Врест»</h2>
+                <h2 id="support-modal-title" className="modal__title" style={{ marginTop: 8 }}>Поддержать «Time Wrest»</h2>
                 <p className="muted" style={{ fontSize: '0.92rem', marginBottom: '1.1rem' }}>
                   Выберите, как хотите помочь лиге 6×6: разовый донат или спонсорство конкретной команды либо игрока.
                 </p>
                 <div style={{ display: 'grid', gap: 10 }}>
                   <button type="button" className="card card--graphite card-hover" onClick={() => go('/support?tab=donate')}
                     style={{ display: 'flex', gap: 14, alignItems: 'center', padding: '16px 18px', textAlign: 'left', cursor: 'pointer', color: 'inherit', width: '100%' }}>
-                    <span style={{ display: 'inline-flex', width: 48, height: 48, alignItems: 'center', justifyContent: 'center', background: 'rgba(75,139,255,0.16)', color: 'var(--blue-300)', flex: 'none' }}>
+                    <span style={{ display: 'inline-flex', width: 48, height: 48, alignItems: 'center', justifyContent: 'center', background: 'rgba(255,255,255,0.05)', color: 'var(--silver-100)', flex: 'none' }}>
                       <HeartHandshake size={24} aria-hidden="true" />
                     </span>
                     <span style={{ flex: 1 }}>
@@ -84,7 +84,7 @@ export function SupportButton({ className, label = 'Поддержать', compa
 
                   <button type="button" className="card card--graphite card-hover" onClick={() => setStep('sponsor')}
                     style={{ display: 'flex', gap: 14, alignItems: 'center', padding: '16px 18px', textAlign: 'left', cursor: 'pointer', color: 'inherit', width: '100%' }}>
-                    <span style={{ display: 'inline-flex', width: 48, height: 48, alignItems: 'center', justifyContent: 'center', background: 'rgba(194,27,60,0.2)', color: 'var(--burgundy-300)', flex: 'none' }}>
+                    <span style={{ display: 'inline-flex', width: 48, height: 48, alignItems: 'center', justifyContent: 'center', background: 'rgba(255,106,26,0.15)', color: 'var(--accent-soft)', flex: 'none' }}>
                       <Handshake size={24} aria-hidden="true" />
                     </span>
                     <span style={{ flex: 1 }}>

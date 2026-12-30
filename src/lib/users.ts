@@ -1,5 +1,5 @@
 import { all, get, run, withTx } from './db';
-import { badRequest, conflict, forbidden, notFound } from './errors';
+import { badRequest, conflict, notFound } from './errors';
 import { generateAdminCode, hashPassword, verifyPassword, bumpTokenVersion } from './auth';
 import { disbandTeamInternal, getActiveMembership, getPlayerByUserId, getTeamById } from './teams';
 import { randomToken, nowIso, POSITIONS } from './utils';
@@ -176,11 +176,11 @@ export function deleteUserAccount(userId: number): void {
   withTx(() => {
     const user = get<{ id: number; role: string; admin_level: string | null }>('SELECT id, role, admin_level FROM users WHERE id = ?', userId);
     if (!user) throw notFound('Пользователь не найден.');
-    if (user.role === 'admin' && user.admin_level === 'superadmin') {
+    if (user.role === 'admin') {
       const others = get<{ c: number }>(
-        "SELECT COUNT(*) AS c FROM users WHERE role = 'admin' AND admin_level = 'superadmin' AND id <> ?", userId,
+        "SELECT COUNT(*) AS c FROM users WHERE role = 'admin' AND id <> ?", userId,
       )?.c ?? 0;
-      if (others < 1) throw conflict('Нельзя удалить единственного суперадмина.');
+      if (others < 1) throw conflict('Нельзя удалить последнего администратора.');
     }
     const now = nowIso();
     const player = getPlayerByUserId(userId);
@@ -241,17 +241,13 @@ export interface CreateStaffInput {
   email: string;
   login: string;
   password?: string | null;
-  adminLevel: 'superadmin' | 'admin' | 'moderator';
 }
 
 export function createStaff(
   input: CreateStaffInput,
-  actor: { id: number; adminLevel: string | null },
+  actor: { id: number },
 ): { userId: number; login: string; email: string; generatedPassword: string | null; code: string } {
   return withTx(() => {
-    if (input.adminLevel === 'superadmin' && actor.adminLevel !== 'superadmin') {
-      throw forbidden('Создавать суперадминов может только суперадмин.');
-    }
     const email = input.email.trim().toLowerCase();
     const login = input.login.trim();
     if (!EMAIL_RE.test(email)) throw badRequest('Некорректный email.');
@@ -269,8 +265,8 @@ export function createStaff(
     if (!isStrongPassword(password)) throw badRequest('Пароль должен быть от 8 символов и содержать буквы и цифры.');
     const now = nowIso();
     const r = run(
-      "INSERT INTO users (email, login, password_hash, role, admin_level, display_name, created_at) VALUES (?, ?, ?, 'admin', ?, ?, ?)",
-      email, login, hashPassword(password), input.adminLevel, displayName, now,
+      "INSERT INTO users (email, login, password_hash, role, admin_level, display_name, created_at) VALUES (?, ?, ?, 'admin', 'admin', ?, ?)",
+      email, login, hashPassword(password), displayName, now,
     );
     const userId = r.lastInsertRowid;
     const code = generateAdminCode(userId, actor.id);
@@ -278,25 +274,10 @@ export function createStaff(
   });
 }
 
-export function regenerateStaffCode(staffId: number, actor: { id: number; adminLevel: string | null }): string {
-  const target = get<{ id: number; role: string; admin_level: string | null }>('SELECT id, role, admin_level FROM users WHERE id = ?', staffId);
+export function regenerateStaffCode(staffId: number, actorId: number | null): string {
+  const target = get<{ id: number; role: string }>('SELECT id, role FROM users WHERE id = ?', staffId);
   if (!target || target.role !== 'admin') throw notFound('Сотрудник не найден.');
-  if (target.admin_level === 'superadmin' && actor.adminLevel !== 'superadmin') {
-    throw forbidden('Менять код суперадмина может только суперадмин.');
-  }
-  return generateAdminCode(staffId, actor.id);
-}
-
-export function updateStaffLevel(staffId: number, level: 'superadmin' | 'admin' | 'moderator', actor: { id: number; adminLevel: string | null }): void {
-  const target = get<{ id: number; role: string; admin_level: string | null }>('SELECT id, role, admin_level FROM users WHERE id = ?', staffId);
-  if (!target || target.role !== 'admin') throw notFound('Сотрудник не найден.');
-  if (level === 'superadmin' && actor.adminLevel !== 'superadmin') throw forbidden('Назначать суперадминов может только суперадмин.');
-  if (target.admin_level === 'superadmin' && actor.adminLevel !== 'superadmin') throw forbidden('Изменять суперадмина может только суперадмин.');
-  if (target.id === actor.id && level !== 'superadmin' && target.admin_level === 'superadmin') {
-    const others = get<{ c: number }>("SELECT COUNT(*) AS c FROM users WHERE role='admin' AND admin_level='superadmin' AND id <> ?", actor.id)?.c ?? 0;
-    if (others < 1) throw conflict('Нельзя понизить единственного суперадмина.');
-  }
-  run('UPDATE users SET admin_level = ?, updated_at = ? WHERE id = ?', level, nowIso(), staffId);
+  return generateAdminCode(staffId, actorId);
 }
 
 export function listStaff(): Array<{
@@ -314,7 +295,7 @@ export function listStaff(): Array<{
        SELECT id FROM admin_codes WHERE user_id = u.id ORDER BY id DESC LIMIT 1
      )
      WHERE u.role = 'admin'
-     ORDER BY CASE u.admin_level WHEN 'superadmin' THEN 0 WHEN 'admin' THEN 1 ELSE 2 END, u.id ASC`,
+     ORDER BY u.id ASC`,
   );
   return rows.map((r) => ({
     id: r.id, displayName: r.display_name, email: r.email, login: r.login, adminLevel: r.admin_level, createdAt: r.created_at,

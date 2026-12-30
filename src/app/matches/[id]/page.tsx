@@ -12,7 +12,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!m) return { title: 'Матч не найден' };
   return {
     title: `${m.home.name} — ${m.away.name}${m.status === 'completed' ? ` · ${m.homeScore}:${m.awayScore}` : ''} · ${m.mode.name}`,
-    description: `Матч лиги «ТАЙМ ВРЕСТ» в режиме «${m.mode.name}»: состав, голы, ассисты, MVP и начисленные очки. ${formatDateTime(m.playedAt)}.`,
+    description: `Матч лиги «TIME WREST» в режиме «${m.mode.name}»: состав, голы, ассисты, MVP и начисленные очки. ${formatDateTime(m.playedAt)}.`,
   };
 }
 

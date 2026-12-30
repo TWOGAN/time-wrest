@@ -19,7 +19,7 @@ export function NewsCard({ post, canLike }: { post: NewsPost; canLike: boolean }
           // eslint-disable-next-line @next/next/no-img-element
           <img src={post.imageUrl} alt="" loading="lazy" width={1200} height={750} />
         ) : (
-          <span className="display" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', fontSize: '2rem', color: 'var(--silver-400)' }}>ТАЙМ ВРЕСТ</span>
+          <span className="display" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', height: '100%', fontSize: '2rem', color: 'var(--silver-400)' }}>TIME WREST</span>
         )}
         <span className={`tag ${CATEGORY_TAG[post.category] ?? 'tag--dim'} news-card__cat`}>
           {NEWS_CATEGORIES[post.category] ?? 'Новость'}

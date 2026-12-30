@@ -10,7 +10,7 @@ import { SponsorTiles } from '@/components/SponsorTiles';
 
 export const metadata: Metadata = {
   title: 'Донаты и спонсорство',
-  description: 'Поддержите футбольную лигу «ТАЙМ ВРЕСТ»: разовый донат с чеком на почту или спонсорство команды / игрока с размещением логотипа.',
+  description: 'Поддержите футбольную лигу «TIME WREST»: разовый донат с чеком на почту или спонсорство команды / игрока с размещением логотипа.',
 };
 
 export default async function SupportPage({ searchParams }: { searchParams: Promise<SearchParams> }) {
@@ -30,7 +30,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
           <div className="eyebrow">Донаты и спонсорство</div>
           <h1 className="page-head__title">Поддержи <span className="text-burgundy">борьбу</span></h1>
           <p className="page-head__sub">
-            «ТАЙМ ВРЕСТ» — лига для игроков и болельщиков. Донат помогает оплачивать судейство, трансляции и инвентарь,
+            «TIME WREST» — лига для игроков и болельщиков. Донат помогает оплачивать судейство, трансляции и инвентарь,
             а спонсорство — это адресная поддержка конкретной команды или игрока с размещением вашего логотипа.
           </p>
         </div>
@@ -45,7 +45,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
             <div className="alert alert--warn mb-3"><Info size={18} aria-hidden="true" /><span>Оплата была отменена. Вы можете попробовать снова — платёж не был списан.</span></div>
           )}
 
-          <div className="card card--cut card-pad mb-3" style={{ background: 'linear-gradient(110deg, rgba(16,42,82,.8), rgba(8,21,43,.94))' }}>
+          <div className="card card--cut card-pad mb-3" style={{ background: 'linear-gradient(110deg, rgba(30,32,36,.95), rgba(18,20,23,.94))' }}>
             <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <div className="eyebrow">Сбор сезона</div>

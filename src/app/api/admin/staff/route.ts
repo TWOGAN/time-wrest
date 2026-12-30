@@ -9,21 +9,20 @@ const schema = z.object({
   email: z.string().trim().email('Укажите корректный email').max(120),
   login: z.string().trim().regex(/^[a-zA-Z0-9._-]{3,32}$/, 'Логин — 3–32 символа: латиница, цифры, точка, дефис, подчёркивание'),
   password: z.string().max(72).optional().nullable(),
-  adminLevel: z.enum(['superadmin', 'admin', 'moderator']),
 });
 
-/** «Добавить работника»: создаёт учётную запись сотрудника и одноразовый код входа (показываются один раз). */
+/** «Добавить работника»: создаёт администратора и одноразовый код входа (показываются один раз). */
 export const POST = route(async (req) => {
   const admin = assertPermission(await getSessionUser(), 'staff.manage');
   const b = await parseBody(req, schema);
   const res = createStaff(
-    { displayName: b.displayName, email: b.email, login: b.login, password: b.password || null, adminLevel: b.adminLevel },
-    { id: admin.id, adminLevel: admin.adminLevel },
+    { displayName: b.displayName, email: b.email, login: b.login, password: b.password || null },
+    { id: admin.id },
   );
   logAudit({
     adminId: admin.id, adminName: admin.displayName, action: 'staff.create', entityType: 'user', entityId: res.userId,
-    summary: `Создан работник лиги «${b.displayName}» (${res.login}, уровень: ${b.adminLevel}) и выдан одноразовый код входа`,
-    details: { userId: res.userId, login: res.login, email: res.email, adminLevel: b.adminLevel }, ip: getIp(req),
+    summary: `Создан администратор «${b.displayName}» (${res.login}) и выдан одноразовый код входа`,
+    details: { userId: res.userId, login: res.login, email: res.email }, ip: getIp(req),
   });
   return ok({
     userId: res.userId, login: res.login, email: res.email, generatedPassword: res.generatedPassword, code: res.code,

@@ -3,6 +3,7 @@ import { route, ok, parseBody, getIp } from '@/lib/api';
 import { enforceRateLimit } from '@/lib/rate-limit';
 import { submitSponsorshipApplication } from '@/lib/sponsors';
 import { formatMoney } from '@/lib/format';
+import { notifyVkNewSponsorship } from '@/lib/vk';
 
 const schema = z.object({
   applicantName: z.string().trim().min(2, 'Укажите имя или компанию').max(120),
@@ -32,6 +33,19 @@ export const POST = route(async (req) => {
     amount: body.amount,
     durationMonths: body.durationMonths,
     message: body.message,
+  });
+  await notifyVkNewSponsorship({
+    id: res.id,
+    applicantName: body.applicantName,
+    company: body.company ?? null,
+    contactEmail: body.contactEmail,
+    contactPhone: body.contactPhone ?? null,
+    targetType: body.targetType,
+    targetTeamId: body.targetTeamId ?? null,
+    targetPlayerId: body.targetPlayerId ?? null,
+    amount: body.amount,
+    durationMonths: body.durationMonths,
+    message: body.message ?? null,
   });
   return ok({
     id: res.id,

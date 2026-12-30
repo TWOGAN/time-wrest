@@ -46,7 +46,7 @@ export function SeasonsAdmin({ current, archives, totalMatches, totalPlayers }: 
             <div className="alert alert--info" style={{ marginBottom: 12 }}>
               <AlertTriangle size={18} aria-hidden="true" />
               <span>
-                Завершение сезона <strong>необратимо</strong>: рейтинг пересчитывается, снимок таблиц сохраняется в архив и «Зал славы», топ-3 команд и игроков получают трофеи,
+                Завершение сезона <strong>необратимо</strong>: рейтинг пересчитывается, снимок таблиц сохраняется в архив сезонов, топ-3 команд и игроков получают трофеи,
                 записи в режимы и дедлайны обновляются, после чего автоматически стартует новый сезон на 3 месяца с обнулёнными очками.
               </span>
             </div>
@@ -72,7 +72,7 @@ export function SeasonsAdmin({ current, archives, totalMatches, totalPlayers }: 
       </div>
 
       <div className="admin-card">
-        <div className="admin-card__title"><Trophy size={17} aria-hidden="true" style={{ color: 'var(--amber-400)' }} /> Архив сезонов и зал славы <span className="tag tag--silver">{archives.length}</span></div>
+        <div className="admin-card__title"><Trophy size={17} aria-hidden="true" style={{ color: 'var(--amber-400)' }} /> Архив сезонов <span className="tag tag--silver">{archives.length}</span></div>
         {archives.length === 0 ? (
           <p className="small muted">Архив пуст. После завершения первого сезона здесь появятся чемпионы и итоговые таблицы.</p>
         ) : (

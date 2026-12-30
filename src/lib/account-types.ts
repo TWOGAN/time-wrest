@@ -92,7 +92,6 @@ export interface AccountData {
     createdAt: string;
     isStaff: boolean;
     canManageStaff: boolean;
-    isSuperadmin: boolean;
   };
   player: AccountPlayer | null;
   team: AccountTeam | null;

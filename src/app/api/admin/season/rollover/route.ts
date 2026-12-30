@@ -3,7 +3,7 @@ import { getSessionUser, assertPermission } from '@/lib/auth';
 import { ensureCurrentSeason, getCurrentSeason, rolloverSeason } from '@/lib/season';
 import { formatDate } from '@/lib/format';
 
-/** Досрочное завершение сезона: архив, награды, обнуление и запуск нового сезона (только суперадмин). */
+/** Досрочное завершение сезона: архив, награды, обнуление и запуск нового сезона (администратор). */
 export const POST = route(async (req) => {
   const admin = assertPermission(await getSessionUser(), 'season.manage');
   const current = getCurrentSeason();

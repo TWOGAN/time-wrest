@@ -42,6 +42,6 @@ export const POST = route(async (req) => {
   await clearStaffTicket();
   return ok({
     user: { id: user.id, displayName: user.display_name, adminLevel: user.admin_level },
-    redirect: user.admin_level === 'moderator' ? '/admin/news' : '/admin',
+    redirect: '/admin',
   });
 });

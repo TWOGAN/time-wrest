@@ -13,7 +13,7 @@ import { AccountClient } from '@/components/account/AccountClient';
 
 export const metadata: Metadata = {
   title: 'Личный кабинет',
-  description: 'Личный кабинет участника футбольной лиги «ТАЙМ ВРЕСТ»: статистика, команда, настройки профиля.',
+  description: 'Личный кабинет участника футбольной лиги «TIME WREST»: статистика, команда, настройки профиля.',
   robots: { index: false, follow: false },
 };
 
@@ -142,7 +142,7 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
       id: user.id, displayName: user.displayName, email: user.email, login: user.login, role: user.role,
       adminLevel: user.adminLevel, adminLevelLabel: user.adminLevel ? (ADMIN_LEVEL_LABELS[user.adminLevel] ?? user.adminLevel) : null,
       avatarUrl: user.avatarUrl, birthDate: user.birthDate, parentalConsent: user.parentalConsent, createdAt: user.createdAt,
-      isStaff: isStaff(user), canManageStaff: hasPermission(user, 'staff.manage'), isSuperadmin: user.adminLevel === 'superadmin',
+      isStaff: isStaff(user), canManageStaff: hasPermission(user, 'staff.manage'),
     },
     player, team, roster, pendingRequests, myInvites, myRequests, teams,
     rating: myRatingRow

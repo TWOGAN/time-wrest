@@ -3,7 +3,7 @@
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { AlertCircle, CheckCircle2, Copy, KeyRound, Loader2, Plus, ShieldCheck, Trash2, UserPlus } from 'lucide-react';
-import { ADMIN_LEVEL_LABELS, cn, formatDateTimeShort } from '@/lib/format';
+import { formatDateTimeShort } from '@/lib/format';
 import { apiCall } from '@/components/account/shared';
 
 export interface AdminStaffRow {
@@ -13,13 +13,13 @@ export interface AdminStaffRow {
 
 interface SecretPanel { title: string; lines: Array<[string, string]>; code: string; }
 
-export function StaffAdmin({ rows, selfId, actorIsSuperadmin }: { rows: AdminStaffRow[]; selfId: number; actorIsSuperadmin: boolean }) {
+export function StaffAdmin({ rows, selfId }: { rows: AdminStaffRow[]; selfId: number }) {
   const router = useRouter();
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [secret, setSecret] = useState<SecretPanel | null>(null);
   const [copied, setCopied] = useState(false);
-  const [form, setForm] = useState({ displayName: '', email: '', login: '', password: '', adminLevel: 'admin' });
+  const [form, setForm] = useState({ displayName: '', email: '', login: '', password: '' });
   const [formErr, setFormErr] = useState('');
   const formRef = useRef<HTMLDivElement>(null);
 
@@ -28,7 +28,7 @@ export function StaffAdmin({ rows, selfId, actorIsSuperadmin }: { rows: AdminSta
     setFormErr('');
     setBusy('create');
     const res = await apiCall('/api/admin/staff', 'POST', {
-      displayName: form.displayName, email: form.email, login: form.login, password: form.password || null, adminLevel: form.adminLevel,
+      displayName: form.displayName, email: form.email, login: form.login, password: form.password || null,
     });
     setBusy(null);
     if (!res.ok) { setFormErr(res.fields.login || res.fields.email || res.error); return; }
@@ -36,9 +36,9 @@ export function StaffAdmin({ rows, selfId, actorIsSuperadmin }: { rows: AdminSta
       ['Логин', String(res.data.login)], ['Email', String(res.data.email)],
     ];
     if (res.data.generatedPassword) lines.push(['Пароль (сгенерирован)', String(res.data.generatedPassword)]);
-    setSecret({ title: `Работник «${form.displayName}» создан`, lines, code: String(res.data.code) });
+    setSecret({ title: `Администратор «${form.displayName}» создан`, lines, code: String(res.data.code) });
     setMsg({ type: 'success', text: String(res.data.message ?? 'Работник создан.') });
-    setForm({ displayName: '', email: '', login: '', password: '', adminLevel: 'admin' });
+    setForm({ displayName: '', email: '', login: '', password: '' });
     router.refresh();
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
@@ -53,15 +53,6 @@ export function StaffAdmin({ rows, selfId, actorIsSuperadmin }: { rows: AdminSta
     setMsg({ type: 'success', text: String(res.data.message ?? 'Код создан.') });
     router.refresh();
     window.scrollTo({ top: 0, behavior: 'smooth' });
-  }
-
-  async function changeLevel(u: AdminStaffRow, level: string) {
-    setBusy(`lvl-${u.id}`);
-    const res = await apiCall(`/api/admin/staff/${u.id}`, 'PATCH', { adminLevel: level });
-    setBusy(null);
-    if (!res.ok) { setMsg({ type: 'error', text: res.error }); router.refresh(); return; }
-    setMsg({ type: 'success', text: String(res.data.message ?? 'Уровень обновлён.') });
-    router.refresh();
   }
 
   async function remove(u: AdminStaffRow) {
@@ -83,7 +74,7 @@ export function StaffAdmin({ rows, selfId, actorIsSuperadmin }: { rows: AdminSta
   return (
     <div style={{ display: 'grid', gap: 14 }}>
       {secret && (
-        <div className="card card-pad" style={{ borderColor: 'rgba(51,214,159,.5)', background: 'linear-gradient(120deg, rgba(10,60,46,.55), rgba(11,29,58,.92))' }} role="status">
+        <div className="card card-pad" style={{ borderColor: 'rgba(51,214,159,.5)', background: 'linear-gradient(120deg, rgba(30,80,60,.5), rgba(19,21,24,.92))' }} role="status">
           <div className="flex flex-wrap items-start justify-between gap-2">
             <div>
               <div className="eyebrow" style={{ color: 'var(--green-400)' }}><ShieldCheck size={14} aria-hidden="true" /> Данные для входа — показываются один раз</div>
@@ -124,14 +115,6 @@ export function StaffAdmin({ rows, selfId, actorIsSuperadmin }: { rows: AdminSta
             <input id="st-login" className="input" value={form.login} onChange={(e) => setForm({ ...form, login: e.target.value })} required pattern="[a-zA-Z0-9._\-]{3,32}" placeholder="press" />
           </div>
           <div className="field">
-            <label className="label" htmlFor="st-level">Уровень доступа</label>
-            <select id="st-level" className="select" value={form.adminLevel} onChange={(e) => setForm({ ...form, adminLevel: e.target.value })}>
-              <option value="moderator">{ADMIN_LEVEL_LABELS.moderator}</option>
-              <option value="admin">{ADMIN_LEVEL_LABELS.admin}</option>
-              {actorIsSuperadmin && <option value="superadmin">{ADMIN_LEVEL_LABELS.superadmin}</option>}
-            </select>
-          </div>
-          <div className="field">
             <label className="label" htmlFor="st-pass">Пароль (необязательно)</label>
             <input id="st-pass" className="input" type="text" value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} minLength={8} maxLength={72} placeholder="Пусто — сгенерируем сами" autoComplete="new-password" />
           </div>
@@ -140,7 +123,7 @@ export function StaffAdmin({ rows, selfId, actorIsSuperadmin }: { rows: AdminSta
           </div>
         </form>
         <p className="hint" style={{ marginTop: 8 }}>
-          Права: <strong>модератор</strong> — только новости; <strong>администратор</strong> — матчи, новости, пользователи, работники (кроме суперадминов), спонсоры, команды, режимы, аудит; <strong>суперадмин</strong> — всё, включая «Досье» коэффициентов и завершение сезона.
+          Уровень доступа один — <strong>администратор</strong>: матчи и статистика, новости, команды, игроки, пользователи, сотрудники, режимы и турниры, спонсоры, «Досье», сезоны и журнал аудита. Топы рейтинга считаются автоматически из статистики матчей и вручную не редактируются.
         </p>
       </div>
 
@@ -148,31 +131,24 @@ export function StaffAdmin({ rows, selfId, actorIsSuperadmin }: { rows: AdminSta
         <div className="admin-card__title"><KeyRound size={17} aria-hidden="true" style={{ color: 'var(--blue-300)' }} /> Сотрудники лиги <span className="tag tag--silver">{rows.length}</span></div>
         <div className="table-wrap">
           <table className="data-table">
-            <thead><tr><th>Сотрудник</th><th>Логин / email</th><th>Уровень доступа</th><th>Одноразовый код</th><th>Действия</th></tr></thead>
+            <thead><tr><th>Сотрудник</th><th>Логин / email</th><th>Доступ</th><th>Одноразовый код</th><th>Действия</th></tr></thead>
             <tbody>
               {rows.map((u) => {
-                const canTouchSuper = u.adminLevel !== 'superadmin' || actorIsSuperadmin;
                 const isSelf = u.id === selfId;
                 return (
                   <tr key={u.id}>
                     <td><span className="strong">{u.displayName}</span>{isSelf && <span className="tag tag--blue" style={{ marginLeft: 6, fontSize: '0.6rem' }}>это вы</span>}<span className="tiny dim" style={{ display: 'block' }}>в команде с {formatDateTimeShort(u.createdAt)}</span></td>
                     <td><span className="small">{u.login ?? '—'}</span><span className="tiny dim" style={{ display: 'block' }}>{u.email}</span></td>
-                    <td>
-                      <select className="select" style={{ padding: '0.35rem 2rem 0.35rem 0.55rem', fontSize: '0.82rem', maxWidth: 210 }} value={u.adminLevel ?? 'admin'} disabled={!canTouchSuper || busy === `lvl-${u.id}` || (isSelf && u.adminLevel === 'superadmin')} onChange={(e) => changeLevel(u, e.target.value)} aria-label={`Уровень доступа ${u.displayName}`}>
-                        <option value="moderator">Модератор</option>
-                        <option value="admin">Администратор</option>
-                        {actorIsSuperadmin && <option value="superadmin">Суперадмин</option>}
-                      </select>
-                    </td>
+                    <td><span className="tag tag--blue">Администратор</span></td>
                     <td>
                       {u.codeActive ? <span className="tag tag--green">Активен · {formatDateTimeShort(u.codeCreatedAt)}</span> : u.codeUsedAt ? <span className="tag tag--dim">Использован · {formatDateTimeShort(u.codeUsedAt)}</span> : <span className="tag tag--amber">Нет активного кода</span>}
                     </td>
                     <td>
                       <div className="flex flex-wrap gap-1">
-                        <button type="button" className="btn btn-outline btn-sm" onClick={() => newCode(u)} disabled={busy === `code-${u.id}` || !canTouchSuper}>
+                        <button type="button" className="btn btn-outline btn-sm" onClick={() => newCode(u)} disabled={busy === `code-${u.id}`}>
                           {busy === `code-${u.id}` ? <Loader2 size={13} className="spin" aria-hidden="true" /> : <KeyRound size={13} aria-hidden="true" />} Новый код
                         </button>
-                        <button type="button" className="btn btn-danger btn-sm" onClick={() => remove(u)} disabled={isSelf || !canTouchSuper || busy === `del-${u.id}`} title={isSelf ? 'Нельзя удалить себя' : undefined}>
+                        <button type="button" className="btn btn-danger btn-sm" onClick={() => remove(u)} disabled={isSelf || busy === `del-${u.id}`} title={isSelf ? 'Нельзя удалить себя' : undefined}>
                           {busy === `del-${u.id}` ? <Loader2 size={13} className="spin" aria-hidden="true" /> : <Trash2 size={13} aria-hidden="true" />} Удалить
                         </button>
                       </div>

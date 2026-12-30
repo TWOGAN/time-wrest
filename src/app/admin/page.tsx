@@ -48,7 +48,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
         <div>
           <div className="eyebrow">Админ-панель · {ADMIN_LEVEL_LABELS[admin.adminLevel ?? 'admin'] ?? 'Сотрудник'}</div>
           <h1 className="admin-title">Обзор лиги</h1>
-          <div className="admin-sub">Здравствуйте, {admin.displayName}. Здесь всё, что происходит в «ТАЙМ ВРЕСТ» прямо сейчас.</div>
+          <div className="admin-sub">Здравствуйте, {admin.displayName}. Здесь всё, что происходит в «TIME WREST» прямо сейчас.</div>
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/" className="btn btn-outline btn-sm">Открыть сайт</Link>
@@ -93,7 +93,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
               </div>
               <div className="slot-meter"><i style={{ width: `${Math.min(100, Math.max(0, 100 - (Math.max(0, daysLeft(season.endsAt)) / 90) * 100))}%` }} /></div>
               <p className="hint" style={{ marginTop: 8 }}>
-                По окончании срока сезон автоматически архивируется: итоги сохраняются в «Зале славы», победители получают трофеи, очки обнуляются и запускается новый сезон.
+                По окончании срока сезон автоматически архивируется: итоги сохраняются в архиве сезонов, победители получают трофеи, очки обнуляются и запускается новый сезон.
                 {hasPermission(admin, 'season.manage') && <> Завершить сезон досрочно можно в разделе <Link href="/admin/seasons" style={{ textDecoration: 'underline' }}>«Сезоны и архив»</Link>.</>}
               </p>
               <div className="flex flex-wrap gap-2" style={{ marginTop: 10 }}>

@@ -1,12 +1,12 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
-import { Award, CalendarRange, Scale, ShieldCheck, Swords, Trophy } from 'lucide-react';
+import { Archive, Award, CalendarRange, Scale, ShieldCheck, Swords, Trophy } from 'lucide-react';
 import { getRulesData } from '@/lib/data';
 import { formatMoney, formatSigned } from '@/lib/format';
 
 export const metadata: Metadata = {
   title: 'Правила лиги и система очков',
-  description: 'Правила футбольной лиги «ТАЙМ ВРЕСТ»: формат 6×6 + 2 запасных, режимы «Игра», «Рейтинговый» и «Турнир», таблица начисления очков, тай-брейки, сезон и награды.',
+  description: 'Правила футбольной лиги «TIME WREST»: формат 6×6 + 2 запасных, режимы «Игра», «Рейтинговый» и «Турнир», таблица начисления очков, тай-брейки, сезон и награды.',
 };
 
 const CATEGORY_TITLES: Record<string, string> = {
@@ -60,7 +60,7 @@ export default function RulesPage() {
         <div className="container container-narrow prose">
           <h2 id="format">1. Формат матчей</h2>
           <p>
-            «ТАЙМ ВРЕСТ» — футбольная лига формата <strong>6 на 6 с двумя запасными</strong>. Заявка команды состоит максимум из <strong>8 игроков</strong>:
+            «TIME WREST» — футбольная лига формата <strong>6 на 6 с двумя запасными</strong>. Заявка команды состоит максимум из <strong>8 игроков</strong>:
             6 игроков основы и 2 запасных. Один игрок может состоять только в одной команде одновременно.
           </p>
           <ul>
@@ -127,10 +127,10 @@ export default function RulesPage() {
 
           <h2 id="season">6. Сезон, архив и награды</h2>
           <p>
-            Сезон длится <strong>3 месяца</strong>. По его окончании все показатели игроков и команд обнуляются, а итоги сохраняются в архив и «Зал славы»:
+            Сезон длится <strong>3 месяца</strong>. По его окончании все показатели игроков и команд обнуляются, а итоги сохраняются в архив сезонов:
           </p>
           <ul>
-            <li>Таблицы сезона фиксируются и остаются доступными в разделе «Топы» с фильтром по сезону.</li>
+            <li>Таблицы сезона фиксируются и остаются доступными в «Топах» с фильтром по сезону и в архиве сезонов.</li>
             <li>Топ-3 команд получают награды и трофеи («Чемпион сезона», «Серебряный призёр», «Бронзовый призёр»), топ-3 игроков — звания лучшего, второго и третьего игрока сезона.</li>
             <li>Автоматически запускается новый сезон; записи команд в режимы и дедлайны обновляются.</li>
             <li>Конкретный список призов для топ-3 игроков и команд определяет организатор лиги.</li>
@@ -154,6 +154,10 @@ export default function RulesPage() {
               </div>
             </div>
             <Link href="/support?tab=sponsor" className="btn btn-primary"><Award size={16} aria-hidden="true" /> Стать спонсором</Link>
+          </div>
+
+          <div className="flex mt-3" style={{ justifyContent: 'flex-end' }}>
+            <Link href="/hall-of-fame" className="btn btn-outline"><Archive size={16} aria-hidden="true" /> Архив сезонов</Link>
           </div>
         </div>
       </section>

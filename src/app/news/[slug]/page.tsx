@@ -45,8 +45,8 @@ export default async function NewsDetailPage({ params }: { params: Promise<{ slu
     description: post.excerpt ?? undefined,
     datePublished: post.publishedAt,
     image: post.imageUrl ? [post.imageUrl] : undefined,
-    author: { '@type': 'Organization', name: post.authorName ?? 'ТАЙМ ВРЕСТ' },
-    publisher: { '@type': 'Organization', name: 'ТАЙМ ВРЕСТ' },
+    author: { '@type': 'Organization', name: post.authorName ?? 'TIME WREST' },
+    publisher: { '@type': 'Organization', name: 'TIME WREST' },
   };
 
   return (

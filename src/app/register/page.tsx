@@ -6,7 +6,7 @@ import { RegisterForm } from '@/components/auth/RegisterForm';
 
 export const metadata: Metadata = {
   title: 'Регистрация',
-  description: 'Самостоятельная регистрация игрока или болельщика в футбольной лиге «ТАЙМ ВРЕСТ».',
+  description: 'Самостоятельная регистрация игрока или болельщика в футбольной лиге «TIME WREST».',
 };
 
 export default async function RegisterPage({ searchParams }: { searchParams: Promise<SearchParams> }) {

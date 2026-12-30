@@ -26,8 +26,7 @@ const NAV = [
   { href: '/news', label: 'Новости' },
   { href: '/modes', label: 'Режимы' },
   { href: '/top', label: 'Топы' },
-  { href: '/hall-of-fame', label: 'Зал славы' },
-  { href: '/rules', label: 'Правила' },
+  { href: '/matches', label: 'Матчи' },
 ];
 
 export function HeaderClient({ user }: { user: HeaderUser | null }) {
@@ -91,6 +90,7 @@ export function HeaderClient({ user }: { user: HeaderUser | null }) {
             ))}
           </nav>
           <div className="header-actions">
+            <Link href="/rules" className={cn('header-rules', isActive('/rules') && 'header-rules--active')}>Правила</Link>
             <SupportButton className="header-support" label="Поддержать" />
             {user ? (
               <div ref={menuRef} style={{ position: 'relative' }}>
@@ -102,7 +102,7 @@ export function HeaderClient({ user }: { user: HeaderUser | null }) {
                   aria-haspopup="menu"
                 >
                   <Avatar name={user.displayName} src={user.avatarUrl} size="xs" />
-                  <span style={{ maxWidth: 120, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{user.displayName.split(' ')[0]}</span>
+                  <span className="account-chip__name">{user.displayName.split(' ')[0]}</span>
                   <ChevronDown size={14} aria-hidden="true" />
                   {user.badgeCount > 0 && <span className="badge-count account-chip__dot">{user.badgeCount}</span>}
                 </button>
@@ -111,7 +111,7 @@ export function HeaderClient({ user }: { user: HeaderUser | null }) {
                     role="menu"
                     style={{
                       position: 'absolute', right: 0, top: 'calc(100% + 8px)', minWidth: 230, zIndex: 70,
-                      background: 'linear-gradient(160deg, #10254a, #07142c 70%)', border: '1px solid var(--border-strong)',
+                      background: 'linear-gradient(160deg, #1a1c20, #111214 70%)', border: '1px solid var(--border-strong)',
                       boxShadow: '0 30px 60px -20px rgba(0,0,0,.9)', padding: '8px',
                     }}
                   >
@@ -156,6 +156,9 @@ export function HeaderClient({ user }: { user: HeaderUser | null }) {
                 </Link>
               ))}
             </nav>
+            <div className="mobile-menu__extra">
+              <Link href="/rules" onClick={() => setMobileOpen(false)}>Правила лиги</Link>
+            </div>
             <div className="mobile-menu__footer">
               <SupportButton className="btn-block" label="Поддержать лигу" />
               {user ? (
@@ -179,7 +182,7 @@ export function HeaderClient({ user }: { user: HeaderUser | null }) {
                 </div>
               )}
               <div className="tiny dim" style={{ textAlign: 'center' }}>
-                ТАЙМ ВРЕСТ · Футбольная лига 6×6 · Время борьбы
+                TIME WREST · Футбольная лига
               </div>
             </div>
           </div>

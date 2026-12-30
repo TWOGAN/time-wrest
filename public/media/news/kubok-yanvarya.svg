@@ -2,18 +2,18 @@
   
   <defs>
     <linearGradient id="nc-kubok-yanvarya-bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#071a3c"/>
-      <stop offset="0.65" stop-color="#0d3270"/>
-      <stop offset="1" stop-color="#040b18"/>
+      <stop offset="0" stop-color="#111316"/>
+      <stop offset="0.65" stop-color="#2b2e33"/>
+      <stop offset="1" stop-color="#0c0d0f"/>
     </linearGradient>
     <linearGradient id="nc-kubok-yanvarya-silver" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f4f7fb"/>
-      <stop offset="1" stop-color="#aab7cc"/>
+      <stop offset="0" stop-color="#f6f5f1"/>
+      <stop offset="1" stop-color="#b9b9b3"/>
     </linearGradient>
     <radialGradient id="nc-kubok-yanvarya-glow" cx="0.82" cy="0.25" r="0.65">
-      <stop offset="0" stop-color="#a3132f" stop-opacity="0.55"/>
-      <stop offset="0.55" stop-color="#a3132f" stop-opacity="0.12"/>
-      <stop offset="1" stop-color="#a3132f" stop-opacity="0"/>
+      <stop offset="0" stop-color="#ff6a1a" stop-opacity="0.55"/>
+      <stop offset="0.55" stop-color="#ff6a1a" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/>
     </radialGradient>
     <pattern id="nc-kubok-yanvarya-dots" width="26" height="26" patternUnits="userSpaceOnUse">
       <circle cx="3" cy="3" r="2" fill="#ffffff" opacity="0.09"/>
@@ -28,25 +28,24 @@
       <path d="M-150 -190 H-230 V-120 C-230 -70 -190 -46 -146 -44 M150 -190 H230 V-120 C230 -70 190 -46 146 -44" fill="none" stroke="url(#nc-kubok-yanvarya-silver)" stroke-width="22"/>
       <rect x="-22" y="40" width="44" height="92" fill="url(#nc-kubok-yanvarya-silver)"/>
       <path d="M-100 132 H100 L124 200 H-124 Z" fill="url(#nc-kubok-yanvarya-silver)"/>
-      <path d="M-30 -140 L-8 -86 L42 -84 L2 -50 L16 2 L-30 -28 L-76 2 L-62 -50 L-102 -84 L-52 -86 Z" fill="#a3132f"/>
-      <circle cx="0" cy="150" r="16" fill="#a3132f" opacity="0.9"/>
-      <path d="M-260 -240 L-170 -240 M170 -240 L260 -240 M-280 -200 L-190 -200 M190 -200 L280 -200" stroke="#a3132f" stroke-width="8" opacity="0.65"/>
+      <path d="M-30 -140 L-8 -86 L42 -84 L2 -50 L16 2 L-30 -28 L-76 2 L-62 -50 L-102 -84 L-52 -86 Z" fill="#ff6a1a"/>
+      <circle cx="0" cy="150" r="16" fill="#ff6a1a" opacity="0.9"/>
+      <path d="M-260 -240 L-170 -240 M170 -240 L260 -240 M-280 -200 L-190 -200 M190 -200 L280 -200" stroke="#ff6a1a" stroke-width="8" opacity="0.65"/>
     </g>
-  <path d="M0 0 H1200 V14 H0 Z" fill="#a3132f"/>
-  <rect x="72" y="64" width="14" height="34" fill="#a3132f"/>
+  <path d="M0 0 H1200 V14 H0 Z" fill="#ff6a1a"/>
+  <rect x="72" y="64" width="14" height="34" fill="#ff6a1a"/>
   <text x="102" y="92" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="27" letter-spacing="5" fill="#c9d4e5">АНОНС · КУБОК МЕСЯЦА</text>
   <g transform="translate(930 64)">
-        <path d="M-130 0 H110 L130 36 L110 72 H-130 L-150 36 Z" fill="#a3132f"/>
+        <path d="M-130 0 H110 L130 36 L110 72 H-130 L-150 36 Z" fill="#ff6a1a"/>
         <text x="-10" y="47" text-anchor="middle" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-style="italic" font-size="34" fill="#ffffff">ЗАПИСЬ ОТКРЫТА</text>
       </g>
-  <path d="M72 522 H420" stroke="#a3132f" stroke-width="7"/>
-  <text x="72" y="316" font-family="'Arial Black', Impact, 'Arial Narrow', Arial, sans-serif" font-weight="900" font-style="italic" font-size="132" letter-spacing="-2" fill="url(#nc-kubok-yanvarya-silver)">КУБОК</text><text x="72" y="445" font-family="'Arial Black', Impact, 'Arial Narrow', Arial, sans-serif" font-weight="900" font-style="italic" font-size="132" letter-spacing="-2" fill="#a3132f">ЯНВАРЯ</text>
+  <path d="M72 522 H420" stroke="#ff6a1a" stroke-width="7"/>
+  <text x="72" y="316" font-family="'Arial Black', Impact, 'Arial Narrow', Arial, sans-serif" font-weight="900" font-style="italic" font-size="132" letter-spacing="-2" fill="url(#nc-kubok-yanvarya-silver)">КУБОК</text><text x="72" y="445" font-family="'Arial Black', Impact, 'Arial Narrow', Arial, sans-serif" font-weight="900" font-style="italic" font-size="132" letter-spacing="-2" fill="#ff6a1a">ЯНВАРЯ</text>
   <g transform="translate(72 690)">
-    <text x="0" y="0" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-style="italic" font-size="25" fill="#e8eef6" letter-spacing="2">ТАЙМ ВРЕСТ</text>
-    <text x="222" y="0" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="20" fill="#8fa1bd" letter-spacing="3">/ ВРЕМЯ БОРЬБЫ</text>
+    <text x="0" y="0" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-style="italic" font-size="25" fill="#efeeea" letter-spacing="2">TIME WREST</text>
   </g>
   <g transform="translate(1010 668)">
-    <rect x="0" y="0" width="120" height="52" fill="none" stroke="#e8eef6" stroke-opacity="0.45" stroke-width="2.5"/>
-    <text x="60" y="37" text-anchor="middle" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-style="italic" font-size="30" fill="#e8eef6">6×6</text>
+    <rect x="0" y="0" width="120" height="52" fill="none" stroke="#efeeea" stroke-opacity="0.45" stroke-width="2.5"/>
+    <text x="60" y="37" text-anchor="middle" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-style="italic" font-size="30" fill="#efeeea">6×6</text>
   </g>
 </svg>

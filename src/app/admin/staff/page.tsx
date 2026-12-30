@@ -16,10 +16,10 @@ export default async function AdminStaffPage() {
         <div>
           <div className="eyebrow">Команда лиги</div>
           <h1 className="admin-title">Сотрудники</h1>
-          <div className="admin-sub">Администраторы и модераторы не регистрируются самостоятельно: их создаёт администратор, а система генерирует одноразовый код входа.</div>
+          <div className="admin-sub">Сотрудники не регистрируются самостоятельно: их создаёт администратор, а система генерирует одноразовый код входа. Уровень доступа один — администратор.</div>
         </div>
       </div>
-      <StaffAdmin rows={rows} selfId={admin.id} actorIsSuperadmin={admin.adminLevel === 'superadmin'} />
+      <StaffAdmin rows={rows} selfId={admin.id} />
     </>
   );
 }

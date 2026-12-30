@@ -5,11 +5,10 @@ import { getModesPageData } from '@/lib/data';
 import { getPlayerByUserId, getActiveMembership, getTeamById } from '@/lib/teams';
 import { get } from '@/lib/db';
 import { ModesClient } from '@/components/ModesClient';
-import { formatDate } from '@/lib/format';
 
 export const metadata: Metadata = {
   title: 'Игровые режимы',
-  description: 'Три режима футбольной лиги «ТАЙМ ВРЕСТ»: «Игра» 6×6, «Рейтинговый» с переносом очков и ежемесячный «Турнир» на выбывание. Расписание, слоты, запись команд.',
+  description: 'Игровые режимы футбольной лиги «TIME WREST»: «Игра», «Рейтинговый» и «Турнир».',
 };
 
 export default async function ModesPage() {
@@ -47,23 +46,13 @@ export default async function ModesPage() {
       <section className="page-head">
         <div className="container">
           <div className="breadcrumbs"><Link href="/">Главная</Link><span className="sep">/</span><span>Режимы</span></div>
-          <div className="eyebrow">Игровые режимы</div>
-          <h1 className="page-head__title">Выбери свою <span className="text-burgundy">борьбу</span></h1>
-          <p className="page-head__sub">
-            «Игра», «Рейтинговый» и «Турнир» — три формата с разной ценой ошибки. Капитан выбирает режим и записывает команду,
-            в составе которой не менее 6 игроков. Слоты ограничены — следите за дедлайнами.
-          </p>
+          <h1 className="page-head__title">Игровые <span className="text-burgundy">режимы</span></h1>
         </div>
       </section>
 
       <section className="section section--tight">
         <div className="container">
-          <ModesClient
-            data={data}
-            viewer={clientViewer}
-            seasonName={`${data.season.name} · ${formatDate(data.season.startsAt)} — ${formatDate(data.season.endsAt)}`}
-            seasonEndsAt={data.season.endsAt}
-          />
+          <ModesClient data={data} viewer={clientViewer} />
         </div>
       </section>
     </>

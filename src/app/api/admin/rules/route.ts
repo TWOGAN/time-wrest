@@ -15,7 +15,7 @@ const schema = z.object({
   settings: z.array(z.object({ key: z.string(), value: z.string().max(300) })).optional(),
 });
 
-/** «Досье»: изменение коэффициентов и настроек (только суперадмин). Сохранение → пересчёт сезона. */
+/** «Досье»: изменение коэффициентов и настроек администратором. Сохранение → пересчёт сезона. */
 export const PUT = route(async (req) => {
   const admin = assertPermission(await getSessionUser(), 'rules.manage');
   const b = await parseBody(req, schema);

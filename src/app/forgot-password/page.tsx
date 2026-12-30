@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { ForgotPasswordForm } from '@/components/auth/PasswordForms';
 
-export const metadata: Metadata = { title: 'Восстановление пароля', description: 'Восстановление доступа к аккаунту «ТАЙМ ВРЕСТ».' };
+export const metadata: Metadata = { title: 'Восстановление пароля', description: 'Восстановление доступа к аккаунту «TIME WREST».' };
 
 export default function ForgotPasswordPage() {
   return (

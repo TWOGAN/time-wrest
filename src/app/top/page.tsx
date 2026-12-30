@@ -8,7 +8,7 @@ import { Avatar } from '@/components/Avatar';
 
 export const metadata: Metadata = {
   title: 'Топы игроков и команд',
-  description: 'Рейтинг игроков и команд футбольной лиги «ТАЙМ ВРЕСТ»: очки, голы, ассисты, трофеи, фильтр по сезону и архиву.',
+  description: 'Рейтинг игроков и команд футбольной лиги «TIME WREST»: очки, голы, ассисты, трофеи, фильтр по сезону и архиву.',
 };
 
 function hrefWith(base: Record<string, string>, patch: Record<string, string | number | undefined | null>): string {
@@ -61,12 +61,7 @@ export default async function TopPage({ searchParams }: { searchParams: Promise<
       <section className="page-head">
         <div className="container">
           <div className="breadcrumbs"><Link href="/">Главная</Link><span className="sep">/</span><span>Топы</span></div>
-          <div className="eyebrow">Рейтинг сезона</div>
           <h1 className="page-head__title">Топы <span className="text-burgundy">лиги</span></h1>
-          <p className="page-head__sub">
-            Очки начисляются автоматически после каждого матча. Игроки при равенстве очков сортируются по голам, затем по ассистам и меньшему числу матчей;
-            команды — по трофеям месячных турниров и разнице мячей.
-          </p>
         </div>
       </section>
 
@@ -252,10 +247,6 @@ export default async function TopPage({ searchParams }: { searchParams: Promise<
             </nav>
           )}
 
-          <p className="tiny dim" style={{ marginTop: 18 }}>
-            Страница {data.page} из {data.totalPages} · Сезон: {data.season.name}{data.isArchive ? ' (архив)' : ' (текущий)'} ·{' '}
-            <Link href="/rules#scoring" style={{ textDecoration: 'underline' }}>Как начисляются очки</Link>
-          </p>
         </div>
       </section>
     </>

@@ -2,18 +2,18 @@
   
   <defs>
     <linearGradient id="nc-match-tura-bg" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#071a3c"/>
-      <stop offset="0.65" stop-color="#0d3270"/>
-      <stop offset="1" stop-color="#040b18"/>
+      <stop offset="0" stop-color="#111316"/>
+      <stop offset="0.65" stop-color="#2b2e33"/>
+      <stop offset="1" stop-color="#0c0d0f"/>
     </linearGradient>
     <linearGradient id="nc-match-tura-silver" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#f4f7fb"/>
-      <stop offset="1" stop-color="#aab7cc"/>
+      <stop offset="0" stop-color="#f6f5f1"/>
+      <stop offset="1" stop-color="#b9b9b3"/>
     </linearGradient>
     <radialGradient id="nc-match-tura-glow" cx="0.82" cy="0.25" r="0.65">
-      <stop offset="0" stop-color="#a3132f" stop-opacity="0.55"/>
-      <stop offset="0.55" stop-color="#a3132f" stop-opacity="0.12"/>
-      <stop offset="1" stop-color="#a3132f" stop-opacity="0"/>
+      <stop offset="0" stop-color="#ff6a1a" stop-opacity="0.55"/>
+      <stop offset="0.55" stop-color="#ff6a1a" stop-opacity="0.12"/>
+      <stop offset="1" stop-color="#ff6a1a" stop-opacity="0"/>
     </radialGradient>
     <pattern id="nc-match-tura-dots" width="26" height="26" patternUnits="userSpaceOnUse">
       <circle cx="3" cy="3" r="2" fill="#ffffff" opacity="0.09"/>
@@ -25,28 +25,27 @@
   
     <g transform="translate(950 400)" opacity="0.95">
       <circle r="270" fill="none" stroke="#ffffff" stroke-opacity="0.16" stroke-width="3"/>
-      <circle r="200" fill="#0a1730" fill-opacity="0.85" stroke="#a3132f" stroke-width="6"/>
+      <circle r="200" fill="#111316" fill-opacity="0.85" stroke="#ff6a1a" stroke-width="6"/>
       <circle r="200" fill="url(#nc-match-tura-glow)"/>
-      <path d="M0 -84 L80 -26 L50 70 L-50 70 L-80 -26 Z" fill="#e8eef6" fill-opacity="0.92"/>
-      <path d="M-36 -168 L0 -120 L36 -168 M-150 -52 L-88 -32 L-94 -82 M-40 104 L-92 84 L-112 136 M40 104 L92 84 L112 136 M150 -52 L88 -32 L94 -82" fill="none" stroke="#e8eef6" stroke-opacity="0.75" stroke-width="7"/>
-      <path d="M80 -26 L200 -40 M50 70 L150 150 L120 196 M-50 70 L-150 150 L-120 196 M-80 -26 L-200 -40" fill="none" stroke="#e8eef6" stroke-opacity="0.7" stroke-width="7"/>
-      <circle r="270" fill="none" stroke="#a3132f" stroke-width="10" stroke-dasharray="30 26" opacity="0.6"/>
+      <path d="M0 -84 L80 -26 L50 70 L-50 70 L-80 -26 Z" fill="#efeeea" fill-opacity="0.92"/>
+      <path d="M-36 -168 L0 -120 L36 -168 M-150 -52 L-88 -32 L-94 -82 M-40 104 L-92 84 L-112 136 M40 104 L92 84 L112 136 M150 -52 L88 -32 L94 -82" fill="none" stroke="#efeeea" stroke-opacity="0.75" stroke-width="7"/>
+      <path d="M80 -26 L200 -40 M50 70 L150 150 L120 196 M-50 70 L-150 150 L-120 196 M-80 -26 L-200 -40" fill="none" stroke="#efeeea" stroke-opacity="0.7" stroke-width="7"/>
+      <circle r="270" fill="none" stroke="#ff6a1a" stroke-width="10" stroke-dasharray="30 26" opacity="0.6"/>
     </g>
-  <path d="M0 0 H1200 V14 H0 Z" fill="#a3132f"/>
-  <rect x="72" y="64" width="14" height="34" fill="#a3132f"/>
+  <path d="M0 0 H1200 V14 H0 Z" fill="#ff6a1a"/>
+  <rect x="72" y="64" width="14" height="34" fill="#ff6a1a"/>
   <text x="102" y="92" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="27" letter-spacing="5" fill="#c9d4e5">РЕЙТИНГОВЫЙ МАТЧ · ТУР 5</text>
   <g transform="translate(930 64)">
-        <path d="M-130 0 H110 L130 36 L110 72 H-130 L-150 36 Z" fill="#a3132f"/>
+        <path d="M-130 0 H110 L130 36 L110 72 H-130 L-150 36 Z" fill="#ff6a1a"/>
         <text x="-10" y="47" text-anchor="middle" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-style="italic" font-size="34" fill="#ffffff">ТУР 5</text>
       </g>
-  <path d="M72 522 H420" stroke="#a3132f" stroke-width="7"/>
-  <text x="72" y="316" font-family="'Arial Black', Impact, 'Arial Narrow', Arial, sans-serif" font-weight="900" font-style="italic" font-size="132" letter-spacing="-2" fill="url(#nc-match-tura-silver)">МАТЧ ТУРА</text><text x="72" y="445" font-family="'Arial Black', Impact, 'Arial Narrow', Arial, sans-serif" font-weight="900" font-style="italic" font-size="132" letter-spacing="-2" fill="#a3132f">0:1</text>
+  <path d="M72 522 H420" stroke="#ff6a1a" stroke-width="7"/>
+  <text x="72" y="316" font-family="'Arial Black', Impact, 'Arial Narrow', Arial, sans-serif" font-weight="900" font-style="italic" font-size="132" letter-spacing="-2" fill="url(#nc-match-tura-silver)">МАТЧ ТУРА</text><text x="72" y="445" font-family="'Arial Black', Impact, 'Arial Narrow', Arial, sans-serif" font-weight="900" font-style="italic" font-size="132" letter-spacing="-2" fill="#ff6a1a">0:1</text>
   <g transform="translate(72 690)">
-    <text x="0" y="0" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-style="italic" font-size="25" fill="#e8eef6" letter-spacing="2">ТАЙМ ВРЕСТ</text>
-    <text x="222" y="0" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="20" fill="#8fa1bd" letter-spacing="3">/ ВРЕМЯ БОРЬБЫ</text>
+    <text x="0" y="0" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-style="italic" font-size="25" fill="#efeeea" letter-spacing="2">TIME WREST</text>
   </g>
   <g transform="translate(1010 668)">
-    <rect x="0" y="0" width="120" height="52" fill="none" stroke="#e8eef6" stroke-opacity="0.45" stroke-width="2.5"/>
-    <text x="60" y="37" text-anchor="middle" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-style="italic" font-size="30" fill="#e8eef6">6×6</text>
+    <rect x="0" y="0" width="120" height="52" fill="none" stroke="#efeeea" stroke-opacity="0.45" stroke-width="2.5"/>
+    <text x="60" y="37" text-anchor="middle" font-family="'Arial Black', Arial, sans-serif" font-weight="900" font-style="italic" font-size="30" fill="#efeeea">6×6</text>
   </g>
 </svg>

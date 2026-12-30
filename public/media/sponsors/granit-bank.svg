@@ -2,11 +2,11 @@
   <defs>
     <linearGradient id="sp-granit-bank-t" x1="0" y1="0" x2="1" y2="0">
       <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="1" stop-color="#b8c5d9"/>
+      <stop offset="1" stop-color="#b9b8b2"/>
     </linearGradient>
   </defs>
-  <g transform="translate(26 34)"><path d="M80 26 L132 46 V88 C132 116 110 134 80 146 C50 134 28 116 28 88 V46 Z" fill="none" stroke="#8fa1bd" stroke-width="11"/><path d="M56 86 L74 104 L106 68" fill="none" stroke="#e8eef6" stroke-width="10"/></g>
+  <g transform="translate(26 34)"><path d="M80 26 L132 46 V88 C132 116 110 134 80 146 C50 134 28 116 28 88 V46 Z" fill="none" stroke="#8fa1bd" stroke-width="11"/><path d="M56 86 L74 104 L106 68" fill="none" stroke="#efeeea" stroke-width="10"/></g>
   <text x="196" y="112" font-family="'Arial Black', Impact, Arial, sans-serif" font-weight="900" font-style="italic" font-size="48" fill="url(#sp-granit-bank-t)">ГРАНИТ БАНК</text>
   <text x="198" y="152" font-family="Arial, Helvetica, sans-serif" font-weight="700" font-size="21" letter-spacing="4" fill="#8fa1bd">НАДЁЖНЫЙ ПАРТНЁР</text>
-  <rect x="198" y="168" width="72" height="5" fill="#e8eef6" opacity="0.5"/>
+  <rect x="198" y="168" width="72" height="5" fill="#efeeea" opacity="0.5"/>
 </svg>

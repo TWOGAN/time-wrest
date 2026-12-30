@@ -172,7 +172,7 @@ export function RegisterForm({ initialRole, next }: Props) {
         </label>
       )}
 
-      <div style={{ marginTop: 16, padding: '12px 14px', border: '1px solid var(--border)', background: 'rgba(4,11,24,.4)' }}>
+      <div style={{ marginTop: 16, padding: '12px 14px', border: '1px solid var(--border)', background: 'rgba(255,255,255,.03)' }}>
         <div className="label" style={{ marginBottom: 8 }}>Проверка, что вы не робот <span className="req">*</span></div>
         <div className="flex flex-wrap items-center gap-2">
           <span style={{ fontWeight: 600, color: 'var(--silver-50)', minWidth: 150 }}>

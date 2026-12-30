@@ -1,5 +1,5 @@
 /**
- * Сид-данные демо-лиги «ТАЙМ ВРЕСТ»: 8 команд, 64 игрока, архивный сезон,
+ * Сид-данные демо-лиги «TIME WREST»: 8 команд, 64 игрока, архивный сезон,
  * активный сезон с матчами всех режимов, турниры, новости, спонсоры, донаты,
  * заявки, журнал аудита и демо-доступы.
  */
@@ -96,7 +96,7 @@ const NUMBER_POOL = [2, 3, 4, 5, 6, 7, 8, 9, 11, 14, 17, 19, 21, 23, 27, 33, 44,
 
 interface SeedResult {
   adminCode: string;
-  moderatorCode: string;
+  secondAdminCode: string;
   credentials: string[];
   summary: Record<string, unknown>;
 }
@@ -128,18 +128,18 @@ export function seedDatabase(opts: { reset?: boolean; quiet?: boolean } = {}): S
 
   // ── 2. SVG-графика ──
   const covers: NewsCoverSpec[] = [
-    { slug: 'kubok-yanvarya', kicker: 'Анонс · Кубок месяца', lines: ['КУБОК', 'ЯНВАРЯ'], accent: '#a3132f', theme: 'blue', motif: 'trophy', badge: 'ЗАПИСЬ ОТКРЫТА' },
-    { slug: 'match-tura', kicker: 'Рейтинговый матч · Тур 5', lines: ['МАТЧ ТУРА', '0:1'], accent: '#a3132f', theme: 'blue', motif: 'ball', badge: 'ТУР 5' },
-    { slug: 'kubok-dekabrya', kicker: 'Турнир · Финал', lines: ['КУБОК', 'ДЕКАБРЯ'], accent: '#a3132f', theme: 'burgundy', motif: 'trophy', badge: 'ТИТАН' },
-    { slug: 'rating-rezhim', kicker: 'Правила · Рейтинговый режим', lines: ['ПЕРЕНОС', 'ОЧКОВ'], accent: '#4b8bff', theme: 'indigo', motif: 'speed', badge: 'МАКС 25' },
-    { slug: 'orion-nabor', kicker: 'Анонс · Набор в команду', lines: ['НАБОР', 'В «ОРИОН»'], accent: '#8b8cff', theme: 'indigo', motif: 'pitch', badge: '2 МЕСТА' },
-    { slug: 'sezon-2', kicker: 'Лига · Сезон 2', lines: ['СЕЗОН 2', 'ВРЕМЯ БОРЬБЫ'], accent: '#a3132f', theme: 'blue', motif: 'stripes', badge: '6×6' },
-    { slug: 'novogodniy', kicker: 'Черновик · Спецпроект', lines: ['МАТЧ', 'ЗВЁЗД'], accent: '#a3132f', theme: 'silver', motif: 'speed', badge: 'СКОРО' },
+    { slug: 'kubok-yanvarya', kicker: 'Анонс · Кубок месяца', lines: ['КУБОК', 'ЯНВАРЯ'], accent: '#ff6a1a', theme: 'blue', motif: 'trophy', badge: 'ЗАПИСЬ ОТКРЫТА' },
+    { slug: 'match-tura', kicker: 'Рейтинговый матч · Тур 5', lines: ['МАТЧ ТУРА', '0:1'], accent: '#ff6a1a', theme: 'blue', motif: 'ball', badge: 'ТУР 5' },
+    { slug: 'kubok-dekabrya', kicker: 'Турнир · Финал', lines: ['КУБОК', 'ДЕКАБРЯ'], accent: '#ff6a1a', theme: 'burgundy', motif: 'trophy', badge: 'ТИТАН' },
+    { slug: 'rating-rezhim', kicker: 'Правила · Рейтинговый режим', lines: ['ПЕРЕНОС', 'ОЧКОВ'], accent: '#f0b954', theme: 'indigo', motif: 'speed', badge: 'МАКС 25' },
+    { slug: 'orion-nabor', kicker: 'Анонс · Набор в команду', lines: ['НАБОР', 'В «ОРИОН»'], accent: '#efeeea', theme: 'indigo', motif: 'pitch', badge: '2 МЕСТА' },
+    { slug: 'sezon-2', kicker: 'Лига · Сезон 2', lines: ['СЕЗОН 2', 'TIME WREST'], accent: '#ff6a1a', theme: 'blue', motif: 'stripes', badge: '6×6' },
+    { slug: 'novogodniy', kicker: 'Черновик · Спецпроект', lines: ['МАТЧ', 'ЗВЁЗД'], accent: '#ff9a5e', theme: 'silver', motif: 'speed', badge: 'СКОРО' },
   ];
   const sponsorLogos: SponsorLogoSpec[] = [
-    { slug: 'nord-energy', title: 'NORD ENERGY', subtitle: 'Энергия движения', accent: '#4b8bff', shape: 'bolt' },
-    { slug: 'volga-motors', title: 'ВОЛГА МОТОРС', subtitle: 'Официальный дилер', accent: '#c21b3c', shape: 'hex' },
-    { slug: 'anna-smirnova', title: 'АННА СМИРНОВА', subtitle: 'Частный спонсор', accent: '#aab7cc', shape: 'person' },
+    { slug: 'nord-energy', title: 'NORD ENERGY', subtitle: 'Энергия движения', accent: '#ff8a3d', shape: 'bolt' },
+    { slug: 'volga-motors', title: 'ВОЛГА МОТОРС', subtitle: 'Официальный дилер', accent: '#ff6a1a', shape: 'hex' },
+    { slug: 'anna-smirnova', title: 'АННА СМИРНОВА', subtitle: 'Частный спонсор', accent: '#d9d8d2', shape: 'person' },
     { slug: 'proforma-sport', title: 'PROFORMA SPORT', subtitle: 'Экипировка команды', accent: '#22c1a5', shape: 'diamond' },
     { slug: 'granit-bank', title: 'ГРАНИТ БАНК', subtitle: 'Надёжный партнёр', accent: '#8fa1bd', shape: 'shield' },
     { slug: 'temp-coffee', title: 'КОФЕЙНЯ ТЕМП', subtitle: 'Заряд на матч', accent: '#e0a84a', shape: 'wave' },
@@ -154,18 +154,18 @@ export function seedDatabase(opts: { reset?: boolean; quiet?: boolean } = {}): S
   const pwPlayer = hashPassword('Player123!');
   const pwGuest = hashPassword('Guest123!');
   const pwAdmin = hashPassword('Admin123!');
-  const pwModer = hashPassword('Moder123!');
 
+  // Единый уровень доступа: оба демо-сотрудника — администраторы с полными правами
   const adminId = run(
-    "INSERT INTO users (email, login, password_hash, role, admin_level, display_name, created_at) VALUES (?, ?, ?, 'admin', 'superadmin', ?, ?)",
+    "INSERT INTO users (email, login, password_hash, role, admin_level, display_name, created_at) VALUES (?, ?, ?, 'admin', 'admin', ?, ?)",
     'admin@timewrest.ru', 'admin', pwAdmin, 'Александр Громов', iso(-140, 10),
   ).lastInsertRowid;
-  const moderatorId = run(
-    "INSERT INTO users (email, login, password_hash, role, admin_level, display_name, created_at) VALUES (?, ?, ?, 'admin', 'moderator', ?, ?)",
-    'moderator@timewrest.ru', 'moderator', pwModer, 'Марина Соколова', iso(-120, 10),
+  const secondAdminId = run(
+    "INSERT INTO users (email, login, password_hash, role, admin_level, display_name, created_at) VALUES (?, ?, ?, 'admin', 'admin', ?, ?)",
+    'admin2@timewrest.ru', 'admin2', pwAdmin, 'Марина Соколова', iso(-120, 10),
   ).lastInsertRowid;
   const adminCode = generateAdminCode(adminId, null);
-  const moderatorCode = generateAdminCode(moderatorId, adminId);
+  const secondAdminCode = generateAdminCode(secondAdminId, adminId);
 
   const guestIds: number[] = [];
   for (const [i, name] of ['Илья Болельщик', 'Ольга Северова', 'Кирилл Зритель'].entries()) {
@@ -606,8 +606,8 @@ export function seedDatabase(opts: { reset?: boolean; quiet?: boolean } = {}): S
       slug: 'kubok-yanvarya', title: `«${janTitle}»: запись открыта — успейте до ${addDays(now, 11).getUTCDate()} ${monthGenitive[janMonthNum]}`,
       category: 'announcement',
       excerpt: 'Первый турнир нового месяца соберёт восемь команд. Капитан, собирай состав: в заявке должно быть минимум 6 игроков.',
-      body: `Организаторы лиги открывают запись на «${janTitle}». Турнир пройдёт в формате плей-офф в один игровой день: четвертьфиналы, полуфиналы, матч за третье место и финал.\n\nК участию приглашаются команды, в составе которых не менее 6 игроков. Запись доступна капитанам в разделе «Режимы» — достаточно нажать «Записать команду». Количество мест ограничено: всего 8 слотов, свободные места разлетаются быстро.\n\nПризовой фонд в зачёт сезона: команда-победитель получает +100 очков, серебряный призёр — +60, бронзовый — +30. Игроки призёров получают +10/+6/+3 соответственно. Чемпион дополнительно забирает трофей: +15 очков команде и +10 каждому игроку состава.\n\nДедлайн заявок — ${addDays(now, 11).getUTCDate()} ${monthGenitive[janMonthNum]} включительно. Жеребьёвка — сразу после закрытия записи.`,
-      image: '/media/news/kubok-yanvarya.svg', link: '/modes#tournament', linkLabel: 'Записать команду', daysAgo: 1, published: true,
+      body: `Организаторы лиги открывают запись на «${janTitle}». Турнир пройдёт в формате плей-офф в один игровой день: четвертьфиналы, полуфиналы, матч за третье место и финал.\n\nК участию приглашаются команды, в составе которых не менее 6 игроков. Запись доступна капитанам в разделе «Режимы»: выберите «Турнир» и нажмите «Подать заявку». Количество мест ограничено: всего 8 слотов, свободные места разлетаются быстро.\n\nПризовой фонд в зачёт сезона: команда-победитель получает +100 очков, серебряный призёр — +60, бронзовый — +30. Игроки призёров получают +10/+6/+3 соответственно. Чемпион дополнительно забирает трофей: +15 очков команде и +10 каждому игроку состава.\n\nДедлайн заявок — ${addDays(now, 11).getUTCDate()} ${monthGenitive[janMonthNum]} включительно. Жеребьёвка — сразу после закрытия записи.`,
+      image: '/media/news/kubok-yanvarya.svg', link: '/modes#tournament', linkLabel: 'Подать заявку', daysAgo: 1, published: true,
     },
     {
       slug: 'shtorm-titan-match-tura', title: '«Шторм» вырвал победу у «Титана» в рейтинговом матче тура',
@@ -638,10 +638,10 @@ export function seedDatabase(opts: { reset?: boolean; quiet?: boolean } = {}): S
       image: '/media/news/orion-nabor.svg', link: `/teams/${teamIds[7]}`, linkLabel: 'Карточка «Ориона»', daysAgo: 4, published: true,
     },
     {
-      slug: 'sezon-2-vremya-borby', title: 'Сезон 2 в разгаре: как устроена борьба за очки и трофеи',
+      slug: 'sezon-2-v-razgare', title: 'Сезон 2 в разгаре: как устроена борьба за очки и трофеи',
       category: 'news',
-      excerpt: 'Сезон длится три месяца, после чего очки обнуляются, а победители попадают в Зал славы. Рассказываем, как не потерять место в топе.',
-      body: `Каждый сезон в «ТАЙМ ВРЕСТ» длится ровно три месяца. По его окончании все показатели игроков и команд обнуляются: итоги сохраняются в архиве и Зале славы, победители получают награды и трофеи, а лига автоматически запускает новый сезон.\n\nОчки игрокам и командам начисляются автоматически после сохранения статистики матча администратором. Пересчёт происходит в момент сохранения — таблица обновляется мгновенно. При равенстве очков работают тай-брейки: у игроков — больше голов, затем ассистов и меньше матчей; у команд — трофеи месячных турниров, разница мячей и забитые голы.\n\nВ топ-3 сезона попадают самые стабильные. Именно они получают призы и награды от организаторов. Не забывайте: помимо личных очков, важны командные результаты в «Игре», «Рейтинге» и ежемесячных турнирах.`,
+      excerpt: 'Сезон длится три месяца, после чего очки обнуляются, а победители попадают в архив сезонов. Рассказываем, как не потерять место в топе.',
+      body: `Каждый сезон в «TIME WREST» длится ровно три месяца. По его окончании все показатели игроков и команд обнуляются: итоги сохраняются в архиве сезонов, победители получают награды и трофеи, а лига автоматически запускает новый сезон.\n\nОчки игрокам и командам начисляются автоматически после сохранения статистики матча администратором. Пересчёт происходит в момент сохранения — таблица обновляется мгновенно. При равенстве очков работают тай-брейки: у игроков — больше голов, затем ассистов и меньше матчей; у команд — трофеи месячных турниров, разница мячей и забитые голы.\n\nВ топ-3 сезона попадают самые стабильные. Именно они получают призы и награды от организаторов. Не забывайте: помимо личных очков, важны командные результаты в «Игре», «Рейтинге» и ежемесячных турнирах.`,
       image: '/media/news/sezon-2.svg', link: '/top', linkLabel: 'Открыть топы', daysAgo: 2, published: true,
     },
     {
@@ -657,7 +657,7 @@ export function seedDatabase(opts: { reset?: boolean; quiet?: boolean } = {}): S
       `INSERT INTO news (slug, title, category, excerpt, body, image_url, link_url, link_label, is_published, published_at, author_id, created_at)
        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       n.slug, n.title, n.category, n.excerpt, n.body, n.image, n.link ?? null, n.linkLabel ?? null, n.published ? 1 : 0,
-      iso(-n.daysAgo, 11), n.slug.includes('kubok-dekabrya') || n.slug.includes('reytingovyy') ? moderatorId : adminId, iso(-n.daysAgo, 11),
+      iso(-n.daysAgo, 11), n.slug.includes('kubok-dekabrya') || n.slug.includes('reytingovyy') ? secondAdminId : adminId, iso(-n.daysAgo, 11),
     ).lastInsertRowid;
     newsIds[n.slug] = pid;
   }
@@ -665,7 +665,7 @@ export function seedDatabase(opts: { reset?: boolean; quiet?: boolean } = {}): S
   const allUsers = allUserIds();
   const likeTargets: Record<string, number> = {
     'kubok-yanvarya': 23, 'shtorm-titan-match-tura': 31, 'kubok-dekabrya-itogi': 38,
-    'reytingovyy-rezhim-kak-rabotaet-perenos': 17, 'orion-otkryl-nabor': 12, 'sezon-2-vremya-borby': 20,
+    'reytingovyy-rezhim-kak-rabotaet-perenos': 17, 'orion-otkryl-nabor': 12, 'sezon-2-v-razgare': 20,
   };
   let likeSeed = 0;
   // Шаг 3 взаимно прост с числом пользователей (70), поэтому лайки распределяются без повторов
@@ -744,7 +744,7 @@ export function seedDatabase(opts: { reset?: boolean; quiet?: boolean } = {}): S
   const auditSeeds: Array<{ admin: number; adminName: string; action: string; entityType: string; entityId: number | null; summary: string; details: unknown; daysAgo: number }> = [
     { admin: adminId, adminName: 'Александр Громов', action: 'season.rollover', entityType: 'season', entityId: season1Id, summary: `Сезон «Сезон 1 · Осень ${archiveYear}» завершён и архивирован. Запущен «${season2Name}»`, details: { archivedSeasonId: season1Id, newSeasonId: season2Id, championTeam: 'Титан' }, daysAgo: 46 },
     { admin: adminId, adminName: 'Александр Громов', action: 'match.create', entityType: 'match', entityId: matchIds.T4, summary: `Создан матч #${matchIds.T4}: Титан 3:1 Шторм`, details: { matchId: matchIds.T4, version: 1 }, daysAgo: 11 },
-    { admin: moderatorId, adminName: 'Марина Соколова', action: 'news.publish', entityType: 'news', entityId: newsIds['kubok-dekabrya-itogi'], summary: `Опубликована новость «${newsItems[2].title}»`, details: { slug: 'kubok-dekabrya-itogi' }, daysAgo: 10 },
+    { admin: secondAdminId, adminName: 'Марина Соколова', action: 'news.publish', entityType: 'news', entityId: newsIds['kubok-dekabrya-itogi'], summary: `Опубликована новость «${newsItems[2].title}»`, details: { slug: 'kubok-dekabrya-itogi' }, daysAgo: 10 },
     { admin: adminId, adminName: 'Александр Громов', action: 'tournament.finalize', entityType: 'tournament', entityId: tournamentDecId, summary: `Турнир «${decTitle}» завершён, итоги внесены и очки пересчитаны`, details: { tournamentId: tournamentDecId, results: [{ place: 1, team: 'Титан' }, { place: 2, team: 'Шторм' }, { place: 3, team: 'Вектор' }] }, daysAgo: 11 },
     { admin: adminId, adminName: 'Александр Громов', action: 'sponsor.create', entityType: 'sponsor', entityId: 1, summary: 'Добавлен спонсор Nord Energy (команда «Шторм»)', details: { amount: 120000 }, daysAgo: 20 },
   ];
@@ -761,7 +761,7 @@ export function seedDatabase(opts: { reset?: boolean; quiet?: boolean } = {}): S
   // ── 12. Файл с демо-доступами ──
   const lines = [
     '╔══════════════════════════════════════════════════════════════════════╗',
-    '║              ТАЙМ ВРЕСТ · демо-доступы (локальный запуск)            ║',
+    '║              TIME WREST · демо-доступы (локальный запуск)            ║',
     '╚══════════════════════════════════════════════════════════════════════╝',
     '',
     'ГОСТЬ (лайки, донаты, спонсорство):',
@@ -775,18 +775,18 @@ export function seedDatabase(opts: { reset?: boolean; quiet?: boolean } = {}): S
     '',
     'Другие игроки: p02@timewrest.ru … p64@timewrest.ru, пароль Player123!',
     '',
-    'СУПЕРАДМИН (вход через «Работник»: сначала одноразовый код, затем логин и пароль):',
+    'АДМИНИСТРАТОР (вход через «Работник»: сначала одноразовый код, затем логин и пароль):',
     '  код:    ' + adminCode,
     '  логин:  admin',
     '  пароль: Admin123!',
     '',
-    'МОДЕРАТОР / РЕДАКТОР НОВОСТЕЙ:',
-    '  код:    ' + moderatorCode,
-    '  логин:  moderator',
-    '  пароль: Moder123!',
+    'ВТОРОЙ АДМИНИСТРАТОР (тот же уровень доступа — полные права):',
+    '  код:    ' + secondAdminCode,
+    '  логин:  admin2',
+    '  пароль: Admin123!',
     '',
     'Коды одноразовые: после успешного входа код погашается. Новый код можно сгенерировать',
-    'в аккаунте сотрудника («Новый код входа») или командой: npm run admin:code -- admin',
+    'в аккаунте сотрудника («Сгенерировать новый код входа») или командой: npm run admin:code -- admin',
     '',
   ];
   const credText = lines.join('\n');
@@ -802,9 +802,9 @@ export function seedDatabase(opts: { reset?: boolean; quiet?: boolean } = {}): S
 
   return {
     adminCode,
-    moderatorCode,
+    secondAdminCode,
     credentials: lines,
-    summary: { season2Name, decTitle, janTitle, recalc, adminCode, moderatorCode, adminId, moderatorId, season2Id, season1Id, tournamentDecId, tournamentJanId, matchIds, teamIds, newsIds, freeAgentPlayerId, freeAgentUserId, guestIds },
+    summary: { season2Name, decTitle, janTitle, recalc, adminCode, secondAdminCode, adminId, secondAdminId, season2Id, season1Id, tournamentDecId, tournamentJanId, matchIds, teamIds, newsIds, freeAgentPlayerId, freeAgentUserId, guestIds },
   };
 
   function allUserIds(): number[] {

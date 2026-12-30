@@ -4,12 +4,14 @@ import { notFound } from 'next/navigation';
 import { AlertCircle, Crown, Medal, Settings, Shield, Star, Target } from 'lucide-react';
 import { getTeamProfile } from '@/lib/data';
 import { getSessionUser } from '@/lib/auth';
+import { hasPermission } from '@/lib/permissions';
 import { getActiveMembership, getPlayerByUserId } from '@/lib/teams';
 import { formatDate, formatMoney, cn, POSITION_SHORT, POSITIONS } from '@/lib/format';
 import { Avatar } from '@/components/Avatar';
 import { MatchListItem } from '@/components/MatchListItem';
 import { SponsorTiles } from '@/components/SponsorTiles';
 import { TeamJoinPanel } from '@/components/TeamJoinPanel';
+import { AdminTeamQuickEdit } from '@/components/admin/AdminTeamQuickEdit';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -17,7 +19,7 @@ export async function generateMetadata({ params }: { params: Promise<{ id: strin
   if (!data) return { title: 'Команда не найдена' };
   return {
     title: `Команда «${data.team.name}»${data.team.city ? ` · ${data.team.city}` : ''}`,
-    description: data.team.description ?? `Профиль команды «${data.team.name}» в футбольной лиге «ТАЙМ ВРЕСТ»: состав, статистика, трофеи, спонсоры и матчи.`,
+    description: data.team.description ?? `Профиль команды «${data.team.name}» в футбольной лиге «TIME WREST»: состав, статистика, трофеи, спонсоры и матчи.`,
   };
 }
 
@@ -32,6 +34,7 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
   }
   const data = getTeamProfile(Number(id), viewer);
   if (!data) notFound();
+  const canAdminEdit = hasPermission(user, 'teams.manage');
   const { team, roster, rating, sponsors, trophies, registrations, matches, viewer: v } = data;
   const starters = roster.filter((p) => p.rosterRole === 'starter');
   const subs = roster.filter((p) => p.rosterRole === 'sub');
@@ -81,6 +84,11 @@ export default async function TeamPage({ params }: { params: Promise<{ id: strin
                   <Link href="/account?tab=team" className="btn btn-primary btn-sm"><Settings size={15} aria-hidden="true" /> Управлять командой</Link>
                   <Link href="/modes" className="btn btn-outline btn-sm">Записать в режим</Link>
                 </div>
+              )}
+              {canAdminEdit && (
+                <AdminTeamQuickEdit
+                  team={{ id: team.id, name: team.name, city: team.city, description: team.description, logoUrl: team.logoUrl }}
+                />
               )}
             </div>
           </div>
