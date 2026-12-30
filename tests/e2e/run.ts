@@ -259,7 +259,7 @@ async function main() {
       check((await bodyText(page)).includes('MVP матча'), 'на странице матча нет MVP');
     });
     await step('Служебные страницы и 404', async () => {
-      for (const p of ['/rules', '/contacts', '/privacy', '/terms', '/consent', '/support']) {
+      for (const p of ['/rules', '/contacts', '/privacy', '/terms', '/consent', '/support', '/join']) {
         const status = await open(page, p, 'domcontentloaded');
         check(status === 200, `${p} вернул ${status}`);
       }
@@ -281,7 +281,7 @@ async function main() {
     });
     await step('Мобильная вёрстка: бургер-меню и отсутствие горизонтального скролла', async () => {
       const { ctx: mctx, page: mp } = await newContext(browser, { mobile: true });
-      for (const p of ['/', '/news', '/modes', '/top', '/support', '/players/1', '/players/2', '/players/64', '/teams/1', '/matches/16', '/rules']) {
+      for (const p of ['/', '/news', '/modes', '/top', '/support', '/join', '/players/1', '/players/2', '/players/64', '/teams/1', '/matches/16', '/rules']) {
         await open(mp, p);
         const overflow = await mp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
         check(overflow <= 2, `горизонтальный скролл на ${p}: +${overflow}px`);
@@ -513,12 +513,72 @@ async function main() {
     });
 
     await step('Все разделы админ-панели открываются (200) без ошибок', async () => {
-      for (const p of ['/admin', '/admin/matches', '/admin/matches/new', '/admin/matches/16', '/admin/news', '/admin/news/new', '/admin/news/1', '/admin/teams', '/admin/players', '/admin/users', '/admin/staff', '/admin/modes', '/admin/rules', '/admin/sponsors', '/admin/seasons', '/admin/audit']) {
+      for (const p of ['/admin', '/admin/matches', '/admin/matches/new', '/admin/matches/16', '/admin/news', '/admin/news/new', '/admin/news/1', '/admin/teams', '/admin/players', '/admin/users', '/admin/applications', '/admin/staff', '/admin/modes', '/admin/rules', '/admin/sponsors', '/admin/seasons', '/admin/audit']) {
         const status = await open(admin, p, 'domcontentloaded');
         await admin.waitForTimeout(200);
         check(status === 200, `${p} вернул ${status}`);
         check(!(await bodyText(admin)).includes('Что-то пошло не по плану'), `${p}: сработал error boundary`);
       }
+    });
+
+    await step('Заявка на вступление в лигу: форма /join → ВК-лог → админка, статус, заметка, удаление', async () => {
+      const joinName = `E2E Заявитель ${TS}`;
+      await open(admin, '/join', 'domcontentloaded');
+      await admin.waitForFunction(() => /Сколько будет/.test(document.body.textContent ?? ''), undefined, { timeout: 15000 });
+      await admin.waitForTimeout(200);
+      const formText = (await admin.locator('form').textContent()) ?? '';
+      const cm = /Сколько будет (\d+) ([+−×-]) (\d+)\?/.exec(formText);
+      check(cm, 'Не найден вопрос CAPTCHA на /join');
+      const ca = Number(cm![1]); const cb = Number(cm![3]);
+      const cans = cm![2] === '+' ? ca + cb : cm![2] === '−' || cm![2] === '-' ? ca - cb : ca * cb;
+      await admin.fill('#join-name', joinName);
+      await admin.fill('#join-contact', '+7 900 555-11-22');
+      await admin.fill('#join-email', `join.${TS}@test.local`);
+      await admin.selectOption('#join-position', 'FWD');
+      await admin.fill('#join-message', `Тестовая заявка e2e ${TS}`);
+      await admin.locator('input[placeholder="Ответ"]').fill(String(cans));
+      await admin.check('#join-consent');
+      await admin.locator('form button[type=submit]').filter({ hasText: 'Отправить заявку' }).click();
+      await admin.waitForSelector('[data-testid=join-success]', { timeout: 15000 });
+      check(((await admin.locator('[data-testid=join-success]').textContent()) ?? '').includes('Заявка отправлена'), 'нет подтверждения отправки заявки');
+
+      // Уведомление уходит в ВК; без VK_TOKEN — пишется в data/vk-notifications.log
+      const logPath = path.join(process.cwd(), 'data', 'vk-notifications.log');
+      let logged = false;
+      for (let i = 0; i < 24; i++) {
+        if (fs.existsSync(logPath) && fs.readFileSync(logPath, 'utf8').includes(joinName)) { logged = true; break; }
+        await admin.waitForTimeout(250);
+      }
+      check(logged, 'заявка не попала в VK-уведомление (data/vk-notifications.log)');
+
+      const appApi = (r: import('playwright-core').Response) => /\/api\/admin\/league-applications\/\d+$/.test(new URL(r.url()).pathname);
+      await open(admin, '/admin/applications');
+      const card = admin.locator('[data-testid=league-application]').filter({ hasText: joinName });
+      check((await card.count()) === 1, 'заявка не появилась в админке «Заявки в лигу»');
+      const [acceptResp] = await Promise.all([
+        admin.waitForResponse((r) => appApi(r) && r.request().method() === 'PATCH', { timeout: 15000 }),
+        card.locator('button').filter({ hasText: 'Принять' }).click(),
+      ]);
+      check(acceptResp.ok(), `не удалось принять заявку: HTTP ${acceptResp.status()}`);
+      await admin.waitForFunction((name) => {
+        const el = Array.from(document.querySelectorAll('[data-testid=league-application]')).find((x) => (x.textContent ?? '').includes(name as string));
+        return !!el && (el.textContent ?? '').includes('Принята');
+      }, joinName, { timeout: 15000 });
+
+      const card2 = admin.locator('[data-testid=league-application]').filter({ hasText: joinName });
+      await card2.locator('textarea').fill('E2E: связались, пригласили на матч');
+      const [noteResp] = await Promise.all([
+        admin.waitForResponse((r) => appApi(r) && r.request().method() === 'PATCH', { timeout: 15000 }),
+        card2.locator('button').filter({ hasText: 'Сохранить заметку' }).click(),
+      ]);
+      check(noteResp.ok(), `не удалось сохранить заметку: HTTP ${noteResp.status()}`);
+      await admin.waitForTimeout(600);
+      await card2.locator('button').filter({ hasText: 'Удалить' }).click();
+      await admin.waitForFunction((name) => !Array.from(document.querySelectorAll('[data-testid=league-application]')).some((x) => (x.textContent ?? '').includes(name as string)), joinName, { timeout: 15000 });
+
+      await open(admin, '/admin/audit');
+      const auditText = await bodyText(admin);
+      check(auditText.includes('league_application.status') && auditText.includes('league_application.delete'), 'действия с заявкой не попали в журнал аудита');
     });
 
     await step('Админ редактирует игрока и команду прямо из их профилей', async () => {

@@ -18,7 +18,13 @@ export const SETTING_DEFINITIONS: SettingDefinition[] = [
   { key: 'sponsor_max_months', defaultValue: '6', label: 'Максимальный срок спонсорства, мес.', description: 'Два сезона по 3 месяца = 6 месяцев', type: 'number' },
   { key: 'league_email', defaultValue: 'league@timewrest.ru', label: 'Email лиги', description: 'Публичный контакт', type: 'text' },
   { key: 'league_phone', defaultValue: '+7 (900) 000-00-00', label: 'Телефон лиги', description: 'Публичный контакт', type: 'text' },
+  { key: 'league_phone_hours', defaultValue: 'Ежедневно с 10:00 до 20:00 (МСК)', label: 'Телефон лиги — часы приёма', description: 'Подпись под телефоном на странице контактов', type: 'text' },
   { key: 'league_address', defaultValue: 'Москва, спорткомплекс «Арена 6×6»', label: 'Адрес арены', description: 'Место проведения матчей', type: 'text' },
+  { key: 'league_game_days', defaultValue: 'Сб–Вс · 18:00–22:00', label: 'Игровые дни', description: 'Расписание на странице контактов', type: 'text' },
+  { key: 'league_game_days_note', defaultValue: 'Рейтинговые матчи — среда и четверг, турниры — последняя суббота месяца', label: 'Игровые дни — примечание', description: 'Дополнительная строка под расписанием матчей', type: 'text' },
+  { key: 'league_vk', defaultValue: '', label: 'ВКонтакте лиги', description: 'Ссылка или ID страницы (vk.com/…). Показывается в контактах и на странице заявки', type: 'text' },
+  { key: 'league_telegram', defaultValue: '', label: 'Telegram лиги', description: 'Ссылка на канал или чат (t.me/…). Необязательно', type: 'text' },
+  { key: 'vk_notify_target', defaultValue: '', label: 'VK для уведомлений (ID или ссылка)', description: 'Куда присылать заявки в лигу, донаты и анкеты спонсоров: vk.com/id123456, id123456, 123456 или короткое имя личной страницы. Пусто — VK_NOTIFY_PEER_ID из окружения', type: 'text' },
 ];
 
 export const RULE_CATEGORY_LABELS: Record<string, string> = {

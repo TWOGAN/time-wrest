@@ -439,4 +439,22 @@ CREATE TABLE IF NOT EXISTS consent_log (
   user_agent TEXT,
   created_at TEXT NOT NULL
 );
+
+CREATE TABLE IF NOT EXISTS league_applications (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  contact TEXT NOT NULL,
+  email TEXT,
+  goal TEXT NOT NULL DEFAULT 'player' CHECK(goal IN ('player','team','other')),
+  position TEXT CHECK(position IS NULL OR position IN ('GK','DEF','MID','FWD')),
+  message TEXT,
+  source TEXT NOT NULL DEFAULT 'site',
+  consent_at TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'new' CHECK(status IN ('new','in_progress','accepted','rejected')),
+  admin_note TEXT,
+  processed_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  processed_at TEXT,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_league_applications_status ON league_applications(status, created_at DESC);
 `;

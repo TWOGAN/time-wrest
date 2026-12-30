@@ -279,7 +279,8 @@ export default async function HomePage() {
             </div>
             <div className="section-head__aside">
               <span className="bracket-note" aria-hidden="true">01 — 03</span>
-              <Link href="/register?role=player" className="btn btn-outline">Стать игроком <ArrowRight size={16} aria-hidden="true" /></Link>
+              <Link href="/join" className="btn btn-primary">Оставить заявку <ArrowRight size={16} aria-hidden="true" /></Link>
+              <Link href="/register?role=player" className="btn btn-outline">Регистрация игрока</Link>
             </div>
           </div>
           <ol className="steps">

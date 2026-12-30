@@ -73,7 +73,7 @@ export default async function AdminSponsorsPage() {
       {vkOn ? (
         <div className="alert alert--success mb-3" role="status">
           <CheckCircle2 size={18} aria-hidden="true" />
-          <span>VK-уведомления включены: новые запросы на донат и заявки на спонсорство приходят в личные сообщения ВК (ID {vkNotifyPeerId()}).</span>
+          <span>VK-уведомления включены: новые заявки в лигу, запросы на донат и анкеты спонсоров приходят в личные сообщения ВК (контакт: {vkNotifyPeerId()}). Получатель меняется в «Досье и правила» → «VK для уведомлений».</span>
         </div>
       ) : (
         <div className="alert alert--warn mb-3" role="status">

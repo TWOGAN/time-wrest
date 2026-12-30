@@ -2,16 +2,26 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { get, getDataDir } from './db';
 import { appUrl } from './mailer';
-import { formatMoney } from './format';
+import { formatMoney, POSITIONS } from './format';
+import { getSetting } from './settings';
+import {
+  LEAGUE_APPLICATION_GOAL_LABELS,
+  parseVkTarget,
+  type LeagueApplicationGoal,
+} from './league-applications-shared';
 
 /**
  * Уведомления в личные сообщения ВК через сообщество (VK API messages.send).
- * Нужны переменные окружения:
- *   VK_TOKEN           — токен сообщества с правом «Сообщения сообщества» (обязателен для отправки)
- *   VK_NOTIFY_PEER_ID  — ID получателя (по умолчанию 104427143 — страница vk.com/id104427143)
- *   VK_API_VERSION     — версия API (по умолчанию 5.199)
- *   VK_GROUP_ID        — ID сообщества (необязательно, если токен уже привязан к сообществу)
- * Если токен не задан или VK вернул ошибку, уведомление всё равно сохраняется в data/vk-notifications.log.
+ *
+ * Получатель (в порядке приоритета):
+ *   1) настройка «VK для уведомлений» в админке («Досье и правила» → `vk_notify_target`) —
+ *      ID, ссылка вида vk.com/id123456 или короткое имя личной страницы;
+ *   2) переменная окружения VK_NOTIFY_PEER_ID;
+ *   3) 104427143 (страница vk.com/id104427143) — значение по умолчанию.
+ *
+ * Токен сообщества: VK_TOKEN (право «Сообщения сообщества»), при необходимости VK_GROUP_ID.
+ * VK_API_VERSION — по умолчанию 5.199. Если токен не задан или VK вернул ошибку,
+ * уведомление всё равно сохраняется в data/vk-notifications.log.
  */
 
 const DEFAULT_PEER_ID = '104427143';
@@ -22,10 +32,20 @@ export interface VkNotifyResult {
   error?: string;
 }
 
+/** Сырое значение получателя: настройка админки → env → значение по умолчанию. */
+export function vkNotifyTargetRaw(): string {
+  let fromSettings = '';
+  try {
+    fromSettings = getSetting('vk_notify_target', '').trim();
+  } catch {
+    /* БД может быть ещё не готова — используем env */
+  }
+  return fromSettings || (process.env.VK_NOTIFY_PEER_ID ?? '').trim() || DEFAULT_PEER_ID;
+}
+
+/** Совместимость со старым именем: возвращает указанный контакт (для отображения в админке). */
 export function vkNotifyPeerId(): string {
-  const raw = (process.env.VK_NOTIFY_PEER_ID ?? '').trim();
-  const cleaned = raw.replace(/[^\d-]/g, '');
-  return cleaned || DEFAULT_PEER_ID;
+  return vkNotifyTargetRaw();
 }
 
 export function vkConfigured(): boolean {
@@ -42,16 +62,98 @@ function appendLog(entry: Record<string, unknown>): void {
   }
 }
 
+interface VkResolveCacheEntry {
+  peerId: string | null;
+  error?: string;
+  at: number;
+}
+
+const cacheStore = globalThis as unknown as { __twVkResolveCache?: Map<string, VkResolveCacheEntry> };
+if (!cacheStore.__twVkResolveCache) cacheStore.__twVkResolveCache = new Map();
+
+async function resolvePeerId(raw: string): Promise<{ peerId: string | null; error?: string }> {
+  const parsed = parseVkTarget(raw);
+  if (parsed.kind === 'empty') {
+    return { peerId: null, error: 'Не указан VK-контакт для уведомлений (настройка «VK для уведомлений» в «Досье»)' };
+  }
+  if (parsed.kind === 'numeric') return { peerId: parsed.value };
+
+  const token = process.env.VK_TOKEN?.trim();
+  if (!token) return { peerId: null, error: 'VK_TOKEN не задан' };
+
+  const cache = cacheStore.__twVkResolveCache!;
+  const cacheKey = parsed.value.toLowerCase();
+  const now = Date.now();
+  const hit = cache.get(cacheKey);
+  if (hit && now - hit.at < 10 * 60 * 1000) return { peerId: hit.peerId, error: hit.error };
+
+  try {
+    const params = new URLSearchParams({
+      screen_name: parsed.value,
+      access_token: token,
+      v: (process.env.VK_API_VERSION ?? '5.199').trim() || '5.199',
+    });
+    const res = await fetch('https://api.vk.com/method/utils.resolveScreenName', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: params.toString(),
+      signal: AbortSignal.timeout(6000),
+    });
+    const rawBody = await res.text();
+    type ResolveResponse = {
+      response?: { object_id?: number; type?: string } | unknown[];
+      error?: { error_code?: number; error_msg?: string };
+    };
+    let json: ResolveResponse = {};
+    try { json = JSON.parse(rawBody) as ResolveResponse; } catch { /* ответ не JSON */ }
+
+    if (!res.ok || json.error) {
+      const detail = json.error ? `VK API ${json.error.error_code}: ${json.error.error_msg}` : `HTTP ${res.status}`;
+      const error = `не удалось определить VK ID для «${parsed.raw}»: ${detail}`;
+      cache.set(cacheKey, { peerId: null, error, at: now });
+      return { peerId: null, error };
+    }
+    const obj = Array.isArray(json.response) ? null : json.response;
+    if (!obj || !obj.object_id) {
+      const error = `Страница ВК «${parsed.raw}» не найдена`;
+      cache.set(cacheKey, { peerId: null, error, at: now });
+      return { peerId: null, error };
+    }
+    if (obj.type && obj.type !== 'user') {
+      const error = `«${parsed.raw}» — это не личная страница ВК (${obj.type}). Укажите ID или ссылку на личную страницу администратора.`;
+      cache.set(cacheKey, { peerId: null, error, at: now });
+      return { peerId: null, error };
+    }
+    const peerId = String(obj.object_id);
+    cache.set(cacheKey, { peerId, at: now });
+    return { peerId };
+  } catch (err) {
+    const error = `не удалось определить VK ID для «${parsed.raw}»: ${err instanceof Error ? err.message : String(err)}`;
+    cache.set(cacheKey, { peerId: null, error, at: now });
+    return { peerId: null, error };
+  }
+}
+
 export async function sendVkNotification(text: string, type = 'info'): Promise<VkNotifyResult> {
   const token = process.env.VK_TOKEN?.trim();
-  const peerId = vkNotifyPeerId();
+  const rawTarget = vkNotifyTargetRaw();
   const ts = new Date().toISOString();
   if (!token) {
     const error = 'VK_TOKEN не задан';
-    appendLog({ ts, type, ok: false, skipped: true, peerId, error, text });
+    appendLog({ ts, type, ok: false, skipped: true, peerId: rawTarget, error, text });
     console.warn('[vk] VK_TOKEN не задан — уведомление записано в data/vk-notifications.log');
     return { ok: false, skipped: true, error };
   }
+
+  const resolved = await resolvePeerId(rawTarget);
+  if (!resolved.peerId) {
+    const error = resolved.error ?? 'Не удалось определить получателя ВК';
+    appendLog({ ts, type, ok: false, peerId: rawTarget, error, text });
+    console.error(`[vk] отправка не удалась: ${error}`);
+    return { ok: false, error };
+  }
+  const peerId = resolved.peerId;
+
   try {
     const params = new URLSearchParams({
       peer_id: peerId,
@@ -162,4 +264,35 @@ export async function notifyVkNewSponsorship(a: VkSponsorshipPayload): Promise<V
     `Админка: ${appUrl()}/admin/sponsors`,
   ].filter((line): line is string => line !== null);
   return sendVkNotification(lines.join('\n'), 'sponsorship');
+}
+
+export interface VkLeagueApplicationPayload {
+  id: number;
+  name: string;
+  contact: string;
+  email?: string | null;
+  goal: string;
+  position?: string | null;
+  message?: string | null;
+  source?: string | null;
+}
+
+export async function notifyVkNewLeagueApplication(a: VkLeagueApplicationPayload): Promise<VkNotifyResult> {
+  const goalKey = a.goal as LeagueApplicationGoal;
+  const goalLabel = LEAGUE_APPLICATION_GOAL_LABELS[goalKey] ?? 'Заявка в лигу';
+  const positionLabel = a.position ? (POSITIONS[a.position] ?? a.position) : null;
+  const lines = [
+    `⚽ Новая заявка на вступление в лигу №${a.id}`,
+    '',
+    `Имя: ${a.name}`,
+    `Контакт: ${a.contact}`,
+    a.email ? `Email: ${a.email}` : null,
+    `Цель: ${goalLabel}`,
+    positionLabel ? `Позиция: ${positionLabel}` : null,
+    a.message ? `Сообщение: ${a.message}` : null,
+    `Источник: ${a.source && a.source !== 'site' ? a.source : 'форма на сайте (/join)'}`,
+    '',
+    `Админка: ${appUrl()}/admin/applications`,
+  ].filter((line): line is string => line !== null);
+  return sendVkNotification(lines.join('\n'), 'league_application');
 }

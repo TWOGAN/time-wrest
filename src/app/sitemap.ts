@@ -11,6 +11,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${base}/`, lastModified: now, changeFrequency: 'daily', priority: 1 },
     { url: `${base}/news`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
     { url: `${base}/modes`, lastModified: now, changeFrequency: 'weekly', priority: 0.9 },
+    { url: `${base}/join`, lastModified: now, changeFrequency: 'monthly', priority: 0.9 },
+    { url: `${base}/matches`, lastModified: now, changeFrequency: 'daily', priority: 0.8 },
     { url: `${base}/top`, lastModified: now, changeFrequency: 'daily', priority: 0.9 },
     { url: `${base}/hall-of-fame`, lastModified: now, changeFrequency: 'weekly', priority: 0.7 },
     { url: `${base}/rules`, lastModified: now, changeFrequency: 'monthly', priority: 0.6 },

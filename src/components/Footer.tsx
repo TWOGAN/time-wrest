@@ -27,6 +27,7 @@ export function Footer() {
           <div>
             <div className="footer-title">Участникам</div>
             <ul className="footer-links">
+              <li><Link href="/join">Заявка на вступление</Link></li>
               <li><Link href="/register?role=player">Регистрация игрока</Link></li>
               <li><Link href="/register?role=guest">Регистрация болельщика</Link></li>
               <li><Link href="/login">Вход в аккаунт</Link></li>

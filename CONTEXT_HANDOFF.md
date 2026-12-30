@@ -13,9 +13,9 @@
 
 **Проверки на момент передачи:**
 - `npm run typecheck` — чисто.
-- `npm test` — **50/50** (было 43, добавлены 7 тестов на карточку игрока в `tests/unit/player-card.test.ts`).
+- `npm test` — **62/62** (50 тестов этапа 2: 43 старых + 7 на карточку игрока; +12 тестов заявок в лигу `tests/unit/league-applications.test.ts`).
 - `npm run build` — успешно (Next.js 16.5.3).
-- `npm run test:e2e` — **36/36** (добавлены проверки карточки, FAQ, шагов и мобильной вёрстки).
+- `npm run test:e2e` — **37/37** (35 базовых + проверки карточки/FAQ/шагов/мобильной вёрстки + шаг «Заявка на вступление в лигу»).
 - Визуальный аудит: все публичные страницы + кабинет + админка на 1440×900, 390×844 и 360×740 — **горизонтального скролла и ошибок консоли нет**.
 - После E2E и скриншотов БД пересоздана: `npm run seed` (чистая демо-база). Сервер `next start` запущен на `http://localhost:3000` (отвечает 200, `/api/health` — ok).
 - Скриншоты в `docs/screenshots/` полностью обновлены под новый стиль (+ `player-card.png`, `player-card-mobile.png`).
@@ -48,8 +48,8 @@ npm.cmd run dev         # dev-сервер (predev: ensure-db), http://localhost
 npm.cmd run build
 npm.cmd run start
 npm.cmd run typecheck   # tsc --noEmit
-npm.cmd test            # 50 тестов (Vitest), ~1–3 с
-npm.cmd run test:e2e    # 36 E2E-шагов против запущенного сервера (Edge/Chrome); МЕНЯЕТ БД → после прогона reseed
+npm.cmd test            # 62 теста (Vitest), ~1–3 с
+npm.cmd run test:e2e    # 37 E2E-шагов против запущенного сервера (Edge/Chrome); МЕНЯЕТ БД → после прогона reseed
 npm.cmd run admin:code -- admin   # новый одноразовый код сотрудника (консоль + data/admin-codes.log)
 npm.cmd run backup      # копия БД в backups/
 npm.cmd run season:rollover [-- --force]
@@ -158,12 +158,24 @@ npm.cmd run season:rollover [-- --force]
 - Старые коды сотрудников после reseed/`admin:code` недействительны — читать `data/seed-credentials.txt` / `data/admin-codes.log`.
 - После правок `globals.css` проверять, что не появилось горизонтального скролла на 360px (особенно таблицы внутри `.card` и grid-элементы без `min-width: 0`).
 
-## 11. Текущее состояние на момент передачи (30.12.2026)
+## 11. Текущее состояние на момент передачи (31.12.2026)
 
 - Сервер: `next start` слушает порт 3000 (запущен с `COOKIE_SECURE=false`), `GET /` → 200, `/api/health` → ok, сезон «Сезон 2 · Зима 2026/27».
-- БД: чистая демо-база после финального `npm run seed`.
-- Действующие коды: `admin` → `TW-S4MV-K4CV`, `admin2` → `TW-LV7C-YHQJ`.
-- Дизайн: «Индустриальный графит» (референс №2), карточки игроков 4 серий, PWA-иконки, OG-превью, обновлённые скриншоты в `docs/screenshots/` (19 шт.).
-- Тесты: 50 unit + 36 E2E, typecheck и build — зелёные.
-- Временная папка `.tmp-scripts/` (скрипты аудита/скриншотов/иконок/OG) удалена перед коммитом; артефакты аудита лежат в `C:\Users\user\AppData\Local\Temp\opencode\v2` (вне проекта).
-- Git: все изменения закоммичены отдельным коммитом этапа 2 (см. `git log`), рабочее дерево чистое. Remote не настроен.
+- БД: чистая демо-база после финального `npm run seed` (плюс 3 демо-заявки в лигу: 1 новая, 1 в работе, 1 принята).
+- Действующие коды: `admin` → `TW-VUB3-GLL2`, `admin2` → `TW-XY3N-KJ5W`.
+- Дизайн: «Индустриальный графит» (референс №2), карточки игроков 4 серий, PWA-иконки, OG-превью, обновлённые скриншоты в `docs/screenshots/` (21 шт., включая `join.png` и `admin-applications.png`).
+- Тесты: 62 unit + 37 E2E, typecheck и build — зелёные.
+- Временная папка `.tmp-scripts/` удалена перед коммитом; артефакты аудита лежат в `C:\Users\user\AppData\Local\Temp\opencode` (вне проекта).
+- Git: все изменения закоммичены (см. `git log`; последние коммиты — этап 2 и «заявки в лигу + настройки контактов»), рабочее дерево чистое. Remote не настроен.
+
+## 12. Обновление 31.12.2026: заявки на вступление в лигу и подготовка к релизу
+
+- **Публичная форма `/join`** («Вступить в лигу», `src/app/join/page.tsx` + `src/components/LeagueJoinForm.tsx`): имя*, контакт* (телефон/VK/Telegram), email, цель (`player` — хочу играть / `team` — хочу заявить команду / `other` — другой вопрос), позиция, сообщение, капча (`/api/captcha`), обязательное согласие на обработку ПД, honeypot-поле. API `POST /api/league-applications` (rate limit 8/час на IP, zod, капча) сохраняет заявку в таблицу **`league_applications`** (id, name, contact, email, goal, position, message, source, consent_at, status `new|in_progress|accepted|rejected`, admin_note, processed_by/at, created_at) и вызывает `notifyVkNewLeagueApplication`.
+- **Админка `/admin/applications`** («Заявки в лигу», `src/app/admin/applications/page.tsx` + `src/components/admin/LeagueApplicationsAdmin.tsx`): фильтры по статусу со счётчиками, карточки заявок с кликабельными контактами, заметкой администратора, кнопками «В работу / Принять / Отклонить / В новые / Сохранить заметку / Удалить» (удаление с confirm). API `PATCH/DELETE /api/admin/league-applications/[id]` (право `applications.manage`; добавлено в `Permission`/`ALL_PERMISSIONS`; иконка `Inbox` в `AdminShell`). Аудит: `league_application.status`, `league_application.note`, `league_application.delete`. В обзоре админки — KPI «Новых заявок в лигу» и быстрая кнопка. В сиде — 3 демо-заявки.
+- **VK-получатель настраивается админом**: настройка `vk_notify_target` («Досье и правила» → «Настройки лиги» → «VK для уведомлений (ID или ссылка)»). `src/lib/league-applications-shared.ts::parseVkTarget` понимает число, `idN`, `vk.com/idN`, `m.vk.com/...`, короткое имя (резолв через `utils.resolveScreenName`, кэш 10 мин, только личная страница) и `@username`; если пусто → `VK_NOTIFY_PEER_ID` → `104427143`. `src/lib/vk.ts` переписан: `vkNotifyTargetRaw()`, `resolvePeerId()`, логирование, `notifyVkNewLeagueApplication()`; уведомления отправляются о заявках в лигу, донатах и спонсорских анкетах. **Пока `VK_TOKEN` не задан, реальные сообщения в ВК не уходят — всё пишется в `data/vk-notifications.log`** (в админке выводится предупреждение).
+- **Контакты и расписание — в настройках** (`src/lib/settings-defs.ts`): добавлены `league_phone_hours`, `league_game_days`, `league_game_days_note`, `league_vk`, `league_telegram`, `vk_notify_target`. `/contacts` берёт их из БД, показывает карточки VK/Telegram (если заполнены), кнопку «Оставить заявку на вступление», вопрос «Как вступить в лигу?». `/join` показывает «Что будет дальше» и контакты.
+- **Ссылки на `/join`**: главная (блок «Как попасть в игру»: primary «Оставить заявку» + «Регистрация игрока»), футер («Заявка на вступление»), `/contacts`, `sitemap.ts` (добавлены `/join` и `/matches`).
+- **Тесты**: `tests/unit/league-applications.test.ts` (12 тестов: parseVkTarget, vkProfileUrl, contactHref, БД-цикл заявок) → всего 62 unit; новый E2E-шаг «Заявка на вступление в лигу: форма /join → ВК-лог → админка, статус, заметка, удаление» (+ `/join` в мобильном списке) → 37 E2E. Визуально проверены `/join` (десктоп/мобильный), `/contacts`, `/admin/applications` (десктоп/мобильный): без переполнений и ошибок консоли.
+- **Документы**: `docs/RELEASE_CHECKLIST.md` — список данных, которые нужно получить от пользователя для релиза; README и `.env.example` обновлены; скриншоты `docs/screenshots/join.png`, `admin-applications.png`.
+- **Ожидает пользователя (см. `docs/RELEASE_CHECKLIST.md`)**: публичные контакты (email, телефон и часы, адрес арены, игровые дни, ссылки ВК/Telegram), VK ID/ссылка для уведомлений + `VK_TOKEN` сообщества (+ при желании `VK_GROUP_ID`), юридические реквизиты для документов (оператор, ИНН/ОГРН, юр. адрес, email по ПД, юрисдикция, дата редакции), домен и хостинг, реальные интеграции (платежи/письма), судьба демо-контента. После получения данных — вписать значения в настройки/документы и задеплоить.
+- **Ответ на вопрос «куда сейчас приходят заявки»**: до этого обновления — никуда централизованно: регистрация создаёт аккаунт (виден в `/admin/users`), заявки в команду приходят только капитану в личный кабинет, уведомления в ВК были лишь по донатам и спонсорским анкетам. Теперь заявка с `/join` приходит в ВК на указанный админом контакт и в `/admin/applications`.

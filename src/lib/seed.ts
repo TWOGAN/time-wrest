@@ -716,6 +716,23 @@ export function seedDatabase(opts: { reset?: boolean; quiet?: boolean } = {}): S
     );
   }
 
+  // Демо-заявки на вступление в лигу (публичная форма /join → админка «Заявки в лигу»)
+  const leagueApps = [
+    { name: 'Кирилл Волков', contact: '+7 900 123-45-67', email: 'kirill.volkov@example.com', goal: 'player', position: 'MID', msg: 'Играю в мини-футбол 4 года, ищу команду на сезон. Удобно по будням после 19:00.', status: 'new', note: null, daysAgo: 0 },
+    { name: 'Анна и Максим', contact: 'https://vk.com/id104427143', email: null, goal: 'team', position: null, msg: 'Хотим заявить свою команду 6×6, в составе уже 7 человек. Нужна помощь с регистрацией.', status: 'in_progress', note: 'Созвонились, ждём заявку на сайте.', daysAgo: 2 },
+    { name: 'Дмитрий Крылов', contact: '@dkrylov', email: 'dkrylov@example.com', goal: 'player', position: 'GK', msg: 'Вратарь, готов играть по выходным. Есть опыт турниров 6×6.', status: 'accepted', note: 'Приглашён в «Импульс».', daysAgo: 5 },
+  ];
+  for (const a of leagueApps) {
+    const processed = a.status !== 'new';
+    run(
+      `INSERT INTO league_applications (name, contact, email, goal, position, message, source, consent_at, status, admin_note, processed_by, processed_at, created_at)
+       VALUES (?, ?, ?, ?, ?, ?, 'site', ?, ?, ?, ?, ?, ?)`,
+      a.name, a.contact, a.email, a.goal, a.position, a.msg,
+      iso(-a.daysAgo, 12), a.status, a.note,
+      processed ? adminId : null, processed ? iso(-a.daysAgo + 1, 15) : null, iso(-a.daysAgo, 12),
+    );
+  }
+
   const donations = [
     { name: 'Илья Болельщик', email: 'guest@timewrest.ru', anon: 0, amount: 5000, msg: 'За лучшую лигу 6×6!', status: 'paid', daysAgo: 6, target: 'league' as const },
     { name: null, email: 'anonymous@example.com', anon: 1, amount: 15000, msg: 'Пусть борьба будет яркой', status: 'paid', daysAgo: 3, target: 'league' as const },

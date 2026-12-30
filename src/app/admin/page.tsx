@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { AlertCircle, ArrowRight, CalendarRange, Newspaper, Plus, ScrollText, ShieldAlert, Swords, Trophy, UserPlus, Users } from 'lucide-react';
+import { AlertCircle, ArrowRight, CalendarRange, Inbox, Newspaper, Plus, ScrollText, ShieldAlert, Swords, Trophy, UserPlus, Users } from 'lucide-react';
 import { guardAdminPage } from '@/lib/admin-guard';
 import { hasPermission } from '@/lib/permissions';
 import { all, get } from '@/lib/db';
@@ -20,6 +20,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
     news: get<{ c: number }>('SELECT COUNT(*) AS c FROM news WHERE is_published = 1')?.c ?? 0,
     drafts: get<{ c: number }>('SELECT COUNT(*) AS c FROM news WHERE is_published = 0')?.c ?? 0,
     apps: get<{ c: number }>("SELECT COUNT(*) AS c FROM sponsorship_applications WHERE status IN ('new','negotiating')")?.c ?? 0,
+    leagueApps: get<{ c: number }>("SELECT COUNT(*) AS c FROM league_applications WHERE status = 'new'")?.c ?? 0,
     donations: get<{ total: number }>("SELECT COALESCE(SUM(amount),0) AS total FROM donations WHERE status = 'paid'")?.total ?? 0,
   };
   const recentAudit = hasPermission(admin, 'audit.view')
@@ -36,6 +37,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
   const pendingMatches = get<{ c: number }>("SELECT COUNT(*) AS c FROM matches WHERE status = 'scheduled' AND deleted_at IS NULL")?.c ?? 0;
 
   const quickActions = [
+    hasPermission(admin, 'applications.manage') && { href: '/admin/applications', label: 'Заявки в лигу', icon: Inbox },
     hasPermission(admin, 'news.manage') && { href: '/admin/news/new', label: 'Написать новость', icon: Newspaper },
     hasPermission(admin, 'matches.manage') && { href: '/admin/matches/new', label: 'Добавить матч', icon: Swords },
     hasPermission(admin, 'staff.manage') && { href: '/admin/staff?add=1', label: 'Добавить работника', icon: UserPlus },
@@ -67,6 +69,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
         <div className="kpi"><b>{kpi.matches}</b><span>Сыграно матчей</span></div>
         <div className="kpi"><b>{kpi.news}<small style={{ fontSize: '0.5em', color: 'var(--silver-400)' }}> / {kpi.drafts} черн.</small></b><span>Новостей</span></div>
         <div className="kpi"><b>{kpi.apps}</b><span>Заявок спонсоров в работе</span></div>
+        <div className="kpi"><b>{kpi.leagueApps}</b><span>Новых заявок в лигу</span></div>
         <div className="kpi"><b>{formatMoney(kpi.donations)}</b><span>Собрано донатов</span></div>
         <div className="kpi"><b>{pendingMatches}</b><span>Запланировано матчей</span></div>
       </div>
