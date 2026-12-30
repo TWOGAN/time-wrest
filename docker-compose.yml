@@ -13,6 +13,7 @@ services:
       PAYMENT_WEBHOOK_SECRET: ${PAYMENT_WEBHOOK_SECRET:-demo-webhook-secret-change-me}
       DEMO_HINTS: ${DEMO_HINTS:-false}
       AUTO_SEED: ${AUTO_SEED:-true}
+      DEMO_SEED: ${DEMO_SEED:-false}
       CRON_SECRET: ${CRON_SECRET:-}
       STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
       STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}

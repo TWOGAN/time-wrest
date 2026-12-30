@@ -32,3 +32,6 @@ next-env.d.ts
 *.pem
 *.log
 *.tsbuildinfo
+
+# railway CLI link (project/service ids of this machine)
+/.railway/

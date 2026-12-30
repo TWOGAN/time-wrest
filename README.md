@@ -61,7 +61,8 @@ node -e "console.log(require('crypto').randomBytes(48).toString('hex'))"
 ```
 
 > `npm run dev` автоматически выполняет `ensure-db`: если база пуста, она создастся и наполнится демо-данными.
-> Команда `npm run seed` пересоздаёт демо-базу с нуля (удобно, если хотите вернуть чистую демо-версию).
+> Команда `npm run seed` пересоздаёт демо-базу с нуля (удобно для разработки и тестов).
+> Команда **`npm run clean`** полностью очищает сайт перед релизом: удаляет всех игроков, команды, матчи, новости, спонсоров, заявки, архивы и донаты, пересоздаёт сезон 1 (стартует сейчас), три режима, коэффициенты/настройки по умолчанию и одного администратора (пароль генерируется и пишется в `data/seed-credentials.txt`; флаг `-- --reset-password` — сгенерировать новый пароль, `-- --password … --login … --email … --name …` — задать вручную).
 
 Production-сборка:
 
@@ -165,7 +166,7 @@ npm run admin:code -- admin          # или admin2
 | Аутентификация | собственные подписанные сессии (JWT HS256 в httpOnly-cookie), bcryptjs (11 раундов), `token_version` для инвалидации сессий |
 | Валидация | Zod 4 на всех API-маршрутах |
 | Иконки | lucide-react |
-| Тесты | Vitest (62 юнит/интеграционных), Playwright-core + установленный Edge/Chrome (37 E2E-шагов) |
+| Тесты | Vitest (65 юнит/интеграционных), Playwright-core + установленный Edge/Chrome (37 E2E-шагов) |
 | Деплой | Docker, Render Blueprint, GitHub Actions CI + deploy hook |
 
 **Почему SQLite, а не PostgreSQL?** ТЗ предлагает PostgreSQL (Supabase/Neon) как вариант. Для автономного запуска без внешних аккаунтов и бесплатной инфраструктуры выбрана встроенная БД SQLite: она не требует установки сервера, поддерживает транзакции и хранит все сущности ТЗ. Слой доступа к данным изолирован в `src/lib/db.ts`; для перехода на PostgreSQL достаточно заменить этот слой и SQL-запросы (см. `CONTEXT_HANDOFF.md`). Для продакшена с постоянным диском подходит Render (Docker + disk), VPS или любой контейнерный хостинг.
@@ -281,7 +282,7 @@ npm run admin:code -- admin          # или admin2
 ## Тестирование
 
 ```bash
-npm test          # 62 юнит/интеграционных теста (Vitest), ~3 с
+npm test          # 65 юнит/интеграционных тестов (Vitest), ~3 с
 npm run typecheck # tsc --noEmit
 npm run test:e2e  # 37 E2E-шагов (Playwright-core + Edge/Chrome), нужен запущенный сервер и seed
 ```
@@ -300,7 +301,8 @@ npm run test:e2e  # 37 E2E-шагов (Playwright-core + Edge/Chrome), нуже�
 | `npm run dev` | dev-сервер (перед запуском `ensure-db` создаст и наполнит пустую БД) |
 | `npm run build` / `npm run start` | production-сборка и запуск |
 | `npm run seed` | пересоздать демо-базу (8 команд, 64 игрока, архив, матчи, турниры, новости, спонсоры, донаты, сотрудники) |
-| `npm run ensure-db` | создать схему и засидить БД, только если она пуста |
+| `npm run clean [-- --reset-password]` | **чистый старт перед релизом**: удалить все данные (игроки, команды, матчи, турниры, новости, спонсоры, донаты, заявки, архив, аудит, загрузки) и создать сезон 1, 3 режима, настройки/коэффициенты по умолчанию и одного администратора; учётные данные — в `data/seed-credentials.txt` |
+| `npm run ensure-db` | создать схему и наполнить БД, только если она пуста: в development — демо-данными, в production — чистым стартом (если не задано `DEMO_SEED=true`) |
 | `npm run typecheck` | проверка типов TypeScript |
 | `npm test` | юнит/интеграционные тесты |
 | `npm run test:e2e` | E2E-сценарии (нужен запущенный сервер) |
@@ -359,7 +361,7 @@ npm run test:e2e  # 37 E2E-шагов (Playwright-core + Edge/Chrome), нуже�
 
 1. Запушьте репозиторий на GitHub.
 2. Render → **New → Blueprint** → выберите репозиторий → примените `render.yaml`.
-3. Задайте `APP_URL` (URL сервиса Render). Остальные секреты (`AUTH_SECRET`, `PAYMENT_WEBHOOK_SECRET`, `CRON_SECRET`) Render сгенерирует сам.
+3. Задайте `APP_URL` (URL сервиса Render). Остальные секреты (`AUTH_SECRET`, `PAYMENT_WEBHOOK_SECRET`, `CRON_SECRET`) Render сгенерирует сам. При первом запуске с пустым диском `AUTO_SEED=true` выполнит **чистый старт** (без демо-данных): создаст сезон 1, три режима, настройки и администратора; логин `admin` и сгенерированный пароль будут в `data/seed-credentials.txt` на диске (также печатаются в лог деплоя). Чтобы получить демо-лигу, задайте `DEMO_SEED=true`.
 4. **Важно:** для постоянного хранения SQLite нужен persistent disk (`disk` в `render.yaml`), который на Render доступен на платных инстансах (Starter+). На бесплатном инстансе без диска база будет эфемерной (пересоздаётся при деплое/рестарте). Альтернативы для бесплатного продакшена: VPS с бесплатного тарифа (Oracle Cloud Always Free и т. п.) + Docker Compose, либо перевод слоя БД на бесплатный PostgreSQL (Neon/Supabase).
 5. Автодеплой: в GitHub → Settings → Secrets добавьте `RENDER_DEPLOY_HOOK_URL` (Render → сервис → Settings → Deploy Hook). Workflow `.github/workflows/ci.yml` после успешных проверок вызовет hook при пуше в `main`.
 6. Внешний cron (Render Cron Job / GitHub Actions schedule / cron на VPS): `POST https://<домен>/api/cron/season` с `x-cron-secret`, и регулярный `npm run backup` (на Render — Cron Job с той же командой в контейнере).
@@ -420,7 +422,7 @@ time-wrest/
 │     ├─ audit.ts, settings.ts/settings-defs.ts, rate-limit.ts, api.ts, errors.ts
 │     ├─ data.ts, seed.ts, seed-assets (scripts/)
 ├─ scripts/                   # seed, ensure-db, admin-code, season-rollover, backup
-├─ tests/unit/                # Vitest (62 теста: scoring, misc, domain, player-card, league-applications)
+├─ tests/unit/                # Vitest (65 тестов: scoring, misc, domain, player-card, league-applications, clean-start)
 ├─ tests/e2e/run.ts           # Playwright E2E (37 шагов)
 ├─ public/media/              # сгенерированные SVG: гербы, обложки, логотипы спонсоров
 ├─ data/                      # БД, загрузки, seed-credentials.txt (не коммитится)

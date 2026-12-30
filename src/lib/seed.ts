@@ -9,6 +9,7 @@ import { exec, get, run, getDataDir, dropAllTables, all as dbAll } from './db';
 import { SCHEMA_SQL } from './schema';
 import { hashPassword, generateAdminCode } from './auth';
 import { seedScoringRules, SETTING_DEFINITIONS } from './settings';
+import { insertDefaultModes } from './default-modes';
 import { recalculateSeason } from './ratings';
 import { buildSeasonSnapshot, seasonNameFor } from './season';
 import { getMatchSnapshot } from './matches';
@@ -255,32 +256,7 @@ export function seedDatabase(opts: { reset?: boolean; quiet?: boolean } = {}): S
     season2Name, season2Start.toISOString(), season2End.toISOString(), season2Start.toISOString(),
   ).lastInsertRowid;
 
-  const MODES = [
-    {
-      slug: 'game', name: 'Игра', tagline: 'Классика 6×6',
-      description: 'Стандартный матч 6 на 6 с двумя запасными. Победа — 5 очков команде и по 3 каждому игроку стартовой шестёрки. Ничья — 2 очка команде и по 1 игрокам основы. Сухой матч — ещё по 2 очка команде и вратарям/защитникам.',
-      schedule: 'Каждую субботу и воскресенье · 18:00–22:00 · Арена 6×6',
-      slot_limit: 8, registration_deadline: iso(25, 23, 59), prize_info: 'Победа: +5 команде, +3 игрокам основы · Ничья: +2 / +1 · Сухой матч: +2', sort: 1,
-    },
-    {
-      slug: 'rating', name: 'Рейтинговый', tagline: 'Каждая игра на вес золота',
-      description: 'Очки не начисляются из воздуха: при победе часть очков переходит от проигравшей команды к победителю. Формула переноса: 5 + 2 × разница мячей, но не более 25 очков за матч. Проигравший не может уйти в минус. При ничьей переноса нет — команды получают по 2 очка.',
-      schedule: 'По договорённости капитанов · среда и четверг · 19:00–22:00',
-      slot_limit: 8, registration_deadline: iso(25, 23, 59), prize_info: 'Перенос очков: 5 + 2 × разница мячей (максимум 25) от проигравшего к победителю', sort: 2,
-    },
-    {
-      slug: 'tournament', name: 'Турнир', tagline: 'Кубок каждый месяц',
-      description: 'Ежемесячный турнир на выбывание. Первые три команды получают очки в общий зачёт сезона: команды +100/+60/+30, игроки +10/+6/+3. Чемпион забирает трофей: +15 очков команде и +10 каждому игроку состава. Запись открывается в начале месяца.',
-      schedule: 'Каждый месяц · финальный день — последняя суббота · 12:00–20:00',
-      slot_limit: 8, registration_deadline: null, prize_info: '1 место: +100 команде, +10 игрокам и трофей · 2 место: +60 / +6 · 3 место: +30 / +3', sort: 3,
-    },
-  ];
-  for (const m of MODES) {
-    run(
-      'INSERT INTO modes (slug, name, tagline, description, schedule, slot_limit, registration_deadline, prize_info, sort, is_active) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)',
-      m.slug, m.name, m.tagline, m.description, m.schedule, m.slot_limit, m.registration_deadline, m.prize_info, m.sort,
-    );
-  }
+  insertDefaultModes(iso(25, 23, 59));
   const modeIds = { game: 1, rating: 2, tournament: 3 };
 
   // ── 5. Турниры ──

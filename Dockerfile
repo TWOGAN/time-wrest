@@ -21,5 +21,8 @@ VOLUME ["/app/data", "/app/backups"]
 
 EXPOSE 3000
 
-# AUTO_SEED=true — при первом запуске пустой базы автоматически наполнит её демо-данными
+# AUTO_SEED=true — при первом запуске пустой базы:
+#   production (NODE_ENV=production) → «чистый старт»: без демо-данных, сезон 1 + режимы + администратор
+#   (пароль администратора — из ADMIN_PASSWORD или генерируется и пишется в data/seed-credentials.txt);
+#   чтобы получить демо-лигу, задайте DEMO_SEED=true.
 CMD ["sh", "-c", "if [ \"$AUTO_SEED\" = \"true\" ]; then npm run ensure-db; fi && npx next start -H 0.0.0.0 -p ${PORT:-3000}"]
