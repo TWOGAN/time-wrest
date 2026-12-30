@@ -3,6 +3,7 @@ import { recalculateSeason } from './ratings';
 import { comparePlayers, compareTeams } from './scoring';
 import { logAudit } from './audit';
 import { addDays, addMonths, formatDate, nowIso } from './utils';
+import { conflict, notFound } from './errors';
 
 export interface SeasonRow {
   id: number;
@@ -10,7 +11,7 @@ export interface SeasonRow {
   slug: string;
   startsAt: string;
   endsAt: string;
-  status: 'active' | 'archived';
+  status: 'upcoming' | 'active' | 'archived';
   archivedAt: string | null;
   createdAt: string;
 }
@@ -29,6 +30,12 @@ function mapSeason(r: RawSeason): SeasonRow {
 
 export function getCurrentSeason(): SeasonRow | null {
   const r = get<RawSeason>("SELECT * FROM seasons WHERE status = 'active' ORDER BY starts_at DESC, id DESC LIMIT 1");
+  return r ? mapSeason(r) : null;
+}
+
+/** Сезон, созданный и ожидающий запуска администратором. */
+export function getUpcomingSeason(): SeasonRow | null {
+  const r = get<RawSeason>("SELECT * FROM seasons WHERE status = 'upcoming' ORDER BY id DESC LIMIT 1");
   return r ? mapSeason(r) : null;
 }
 
@@ -72,12 +79,18 @@ function uniqueSeasonSlug(base: string): string {
   return slug;
 }
 
-export function createSeasonRecord(name: string, startsAt: Date, endsAt: Date, slugBase?: string): SeasonRow {
+export function createSeasonRecord(
+  name: string,
+  startsAt: Date,
+  endsAt: Date,
+  slugBase?: string,
+  status: 'active' | 'upcoming' = 'active',
+): SeasonRow {
   const count = get<{ c: number }>('SELECT COUNT(*) AS c FROM seasons')?.c ?? 0;
   const slug = uniqueSeasonSlug(slugBase ?? `season-${count + 1}`);
   const r = run(
-    "INSERT INTO seasons (name, slug, starts_at, ends_at, status, created_at) VALUES (?, ?, ?, ?, 'active', ?)",
-    name, slug, startsAt.toISOString(), endsAt.toISOString(), nowIso(),
+    'INSERT INTO seasons (name, slug, starts_at, ends_at, status, created_at) VALUES (?, ?, ?, ?, ?, ?)',
+    name, slug, startsAt.toISOString(), endsAt.toISOString(), status, nowIso(),
   );
   return getSeasonById(r.lastInsertRowid)!;
 }
@@ -311,8 +324,8 @@ export interface RolloverResult {
 
 /**
  * Завершить сезон: пересчитать рейтинг, сохранить снимок в архив (зал славы),
- * выдать награды и трофеи, обнулить показатели (новый сезон стартует с чистых таблиц)
- * и запустить новый сезон на 3 месяца.
+ * выдать награды и трофеи. Следующий сезон создаётся в статусе «upcoming» —
+ * его запускает администратор отдельно (кнопка «Запустить сезон» / startSeason).
  */
 export function rolloverSeason(seasonId: number, opts: RolloverOptions = {}): RolloverResult {
   return withTx(() => {
@@ -321,13 +334,15 @@ export function rolloverSeason(seasonId: number, opts: RolloverOptions = {}): Ro
     const now = opts.now ?? new Date();
     const nowStr = now.toISOString();
 
-    // Если сезон уже архивирован — просто возвращаем текущий активный сезон.
+    // Если сезон уже архивирован — возвращаем текущий активный или ожидающий запуска сезон.
     if (season.status === 'archived') {
       const archive = get<{ snapshot_json: string }>('SELECT snapshot_json FROM season_archives WHERE season_id = ?', seasonId);
       const snapshot = archive ? (JSON.parse(archive.snapshot_json) as SeasonSnapshot) : buildSeasonSnapshot(seasonId);
-      let current = getCurrentSeason();
-      if (!current) current = createSeasonRecord(seasonNameFor(now, countSeasons() + 1), now, addMonths(now, SEASON_LENGTH_MONTHS));
-      return { archivedSeasonId: seasonId, newSeason: current, snapshot, alreadyArchived: true };
+      let next = getCurrentSeason() ?? getUpcomingSeason();
+      if (!next) {
+        next = createSeasonRecord(seasonNameFor(now, countSeasons() + 1), now, addMonths(now, SEASON_LENGTH_MONTHS), undefined, 'upcoming');
+      }
+      return { archivedSeasonId: seasonId, newSeason: next, snapshot, alreadyArchived: true };
     }
 
     recalculateSeason(seasonId);
@@ -364,15 +379,17 @@ export function rolloverSeason(seasonId: number, opts: RolloverOptions = {}): Ro
       seasonId,
     );
 
-    // Новый сезон
+    // Следующий сезон создаётся, но НЕ стартует автоматически — его запускает администратор
     const number = countSeasons() + 1;
     const newSeason = createSeasonRecord(
       seasonNameFor(now, number),
       now,
       addMonths(now, SEASON_LENGTH_MONTHS),
+      undefined,
+      'upcoming',
     );
 
-    // Дедлайны записи в обычные режимы нового сезона: +30 дней от старта
+    // Дедлайны записи в обычные режимы следующего сезона: +30 дней от запуска
     for (const m of all<{ id: number; slug: string }>("SELECT id, slug FROM modes WHERE is_active = 1 AND slug <> 'tournament'")) {
       run('UPDATE modes SET registration_deadline = ? WHERE id = ?', addDays(now, 30).toISOString(), m.id);
     }
@@ -383,7 +400,7 @@ export function rolloverSeason(seasonId: number, opts: RolloverOptions = {}): Ro
       action: 'season.rollover',
       entityType: 'season',
       entityId: seasonId,
-      summary: `Сезон «${season.name}» завершён и архивирован. Запущен «${newSeason.name}»`,
+      summary: `Сезон «${season.name}» завершён и архивирован. Создан следующий сезон «${newSeason.name}» (ожидает запуска администратором)`,
       details: {
         archivedSeasonId: seasonId,
         newSeasonId: newSeason.id,
@@ -398,24 +415,75 @@ export function rolloverSeason(seasonId: number, opts: RolloverOptions = {}): Ro
   });
 }
 
+export interface StartSeasonOptions {
+  adminId?: number | null;
+  adminName?: string | null;
+  ip?: string | null;
+  now?: Date;
+}
+
+/**
+ * Запустить сезон, ожидающий старта: статус active, даты «сейчас → +3 месяца»,
+ * дедлайны записи в «Игру» и «Рейтинговый» — +30 дней. Запускать может только администратор (через API).
+ */
+export function startSeason(seasonId: number, opts: StartSeasonOptions = {}): SeasonRow {
+  return withTx(() => {
+    const season = getSeasonById(seasonId);
+    if (!season) throw notFound('Сезон не найден.');
+    if (season.status === 'active') throw conflict('Этот сезон уже идёт.');
+    if (season.status === 'archived') throw conflict('Сезон уже завершён и находится в архиве.');
+    const active = getCurrentSeason();
+    if (active) throw conflict(`Сейчас уже идёт сезон «${active.name}». Завершите его перед запуском следующего.`);
+
+    const now = opts.now ?? new Date();
+    const nowStr = now.toISOString();
+    const endsAt = addMonths(now, SEASON_LENGTH_MONTHS).toISOString();
+    run("UPDATE seasons SET status = 'active', starts_at = ?, ends_at = ? WHERE id = ?", nowStr, endsAt, seasonId);
+
+    for (const m of all<{ id: number; slug: string }>("SELECT id, slug FROM modes WHERE is_active = 1 AND slug <> 'tournament'")) {
+      run('UPDATE modes SET registration_deadline = ? WHERE id = ?', addDays(now, 30).toISOString(), m.id);
+    }
+
+    logAudit({
+      adminId: opts.adminId ?? null,
+      adminName: opts.adminName ?? 'Администратор',
+      action: 'season.start',
+      entityType: 'season',
+      entityId: seasonId,
+      summary: `Запущен сезон «${season.name}» (${formatDate(nowStr)} — ${formatDate(endsAt)})`,
+      details: { seasonId, startsAt: nowStr, endsAt },
+      ip: opts.ip,
+    });
+
+    return getSeasonById(seasonId)!;
+  });
+}
+
 function countSeasons(): number {
   return get<{ c: number }>('SELECT COUNT(*) AS c FROM seasons')?.c ?? 0;
 }
 
 /**
- * Гарантировать актуальный сезон: если активного нет — создать,
- * если срок сезона истёк — автоматически архивировать и запустить новый.
+ * Вернуть «текущий» сезон для отображения и расчётов:
+ *  - есть активный и срок не истёк — он;
+ *  - срок истёк — автоматически архивировать (следующий сезон создастся ожидающим запуска);
+ *  - активного нет — ожидающий запуска сезон, а если его нет, создать новый ожидающий.
+ * Запись в режимы и вызовы команд требуют именно активного сезона (getCurrentSeason()).
  */
 export function ensureCurrentSeason(now: Date = new Date()): SeasonRow {
   const current = getCurrentSeason();
-  if (!current) {
-    return withTx(() => createSeasonRecord(seasonNameFor(now, countSeasons() + 1), now, addMonths(now, SEASON_LENGTH_MONTHS)));
+  if (current) {
+    if (new Date(current.endsAt).getTime() <= now.getTime()) {
+      const result = rolloverSeason(current.id, { now, adminName: 'Система (авто)' });
+      return result.newSeason;
+    }
+    return current;
   }
-  if (new Date(current.endsAt).getTime() <= now.getTime()) {
-    const result = rolloverSeason(current.id, { now, adminName: 'Система (авто)' });
-    return result.newSeason;
-  }
-  return current;
+  const upcoming = getUpcomingSeason();
+  if (upcoming) return upcoming;
+  return withTx(() =>
+    createSeasonRecord(seasonNameFor(now, countSeasons() + 1), now, addMonths(now, SEASON_LENGTH_MONTHS), undefined, 'upcoming'),
+  );
 }
 
 export function getArchiveSnapshot(seasonId: number): SeasonSnapshot | null {

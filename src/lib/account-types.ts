@@ -1,4 +1,5 @@
 /** Типы данных личного кабинета (клиент-безопасные, без импортов серверных модулей). */
+import type { TeamMailItem } from './challenge-types';
 
 export interface AccountPlayer {
   id: number;
@@ -105,4 +106,7 @@ export interface AccountData {
   sponsors: Array<{ id: number; name: string; kind: string; entityType: string; entityName: string | null; logoUrl: string | null; endsAt: string }>;
   staff: { codeActive: boolean; codeCreatedAt: string | null; codeUsedAt: string | null } | null;
   seasonName: string;
+  /** Командная почта: один общий ящик на всех игроков команды */
+  teamMail: TeamMailItem[];
+  teamMailUnread: number;
 }

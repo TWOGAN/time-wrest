@@ -88,7 +88,7 @@ export default async function NewsDetailPage({ params }: { params: Promise<{ slu
             </div>
 
             <div className="flex flex-wrap items-center justify-between gap-3" style={{ marginTop: 26, paddingTop: 20, borderTop: '1px solid var(--border)' }}>
-              <LikeButton newsId={post.id} initialLiked={post.likedByMe} initialCount={post.likesCount} canLike={!!user} />
+              <LikeButton endpoint={`/api/news/${post.id}/like`} initialLiked={post.likedByMe} initialCount={post.likesCount} canLike={!!user} />
               {link && (
                 <a href={link} className="btn btn-primary" {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}>
                   {post.linkLabel || 'Перейти'} {external ? <ExternalLink size={16} aria-hidden="true" /> : <ArrowRight size={16} aria-hidden="true" />}

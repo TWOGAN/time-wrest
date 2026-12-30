@@ -1,6 +1,6 @@
 import { all, get, run, withTx } from './db';
 import { badRequest, conflict, forbidden, notFound } from './errors';
-import { ensureCurrentSeason } from './season';
+import { getCurrentSeason } from './season';
 import { getActiveMembership, getPlayerByUserId, getTeamById, MIN_ROSTER } from './teams';
 import { nowIso } from './utils';
 
@@ -26,7 +26,8 @@ export function registerTeamInMode(userId: number, modeSlug: string): Registrati
 
     const now = new Date();
     const nowStr = nowIso();
-    const season = ensureCurrentSeason(now);
+    const season = getCurrentSeason();
+    if (!season) throw conflict('Сезон ещё не запущен администратором. Запись в режимы откроется после старта сезона.');
 
     const mode = get<{ id: number; slug: string; name: string; slot_limit: number; registration_deadline: string | null; is_active: number }>(
       'SELECT id, slug, name, slot_limit, registration_deadline, is_active FROM modes WHERE slug = ?', modeSlug,

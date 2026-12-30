@@ -13,7 +13,7 @@ import { get, all, run, closeDb, getDb, withTx } from '../../src/lib/db';
 import { seedScoringRules, setSetting } from '../../src/lib/settings';
 import { recalculateSeason } from '../../src/lib/ratings';
 import { saveMatch, deleteMatch, rollbackMatch, getMatchSnapshot, type MatchInput } from '../../src/lib/matches';
-import { createSeasonRecord, ensureCurrentSeason, getCurrentSeason, getArchiveSnapshot, rolloverSeason, getActiveTeamStandings, getActivePlayerStandings } from '../../src/lib/season';
+import { createSeasonRecord, ensureCurrentSeason, getCurrentSeason, getUpcomingSeason, startSeason, getArchiveSnapshot, rolloverSeason, getActiveTeamStandings, getActivePlayerStandings } from '../../src/lib/season';
 import { createTournament, finalizeTournament } from '../../src/lib/tournaments';
 import {
   createTeamForUser, sendJoinRequest, decideJoinRequest, invitePlayer, respondInvite, setMemberRole, excludeMember,
@@ -416,10 +416,20 @@ describe('Изменение коэффициентов и завершение 
     expect(get<{ c: number }>("SELECT COUNT(*) AS c FROM trophies WHERE season_id = ? AND kind = 'season_award' AND team_id = ? AND place = 1", seasonId, teamsBefore[0].teamId)!.c).toBe(1);
     expect(get<{ c: number }>("SELECT COUNT(*) AS c FROM trophies WHERE season_id = ? AND kind = 'season_award' AND player_id = ? AND place = 1", seasonId, playersBefore[0].playerId)!.c).toBe(1);
 
-    // новый активный сезон
+    // после завершения активного сезона нет: создаётся следующий, но он ждёт запуска администратором
+    expect(getCurrentSeason()).toBeNull();
+    const pending = getUpcomingSeason()!;
+    expect(pending.id).not.toBe(seasonId);
+    expect(pending.status).toBe('upcoming');
+    expect(res.newSeason.id).toBe(pending.id);
+    // запуск сезона администратором переводит его в активный
+    const started = startSeason(pending.id, { adminName: 'Тест' });
+    expect(started.status).toBe('active');
     const current = getCurrentSeason()!;
-    expect(current.id).not.toBe(seasonId);
-    expect(current.status).toBe('active');
+    expect(current.id).toBe(pending.id);
+    expect(new Date(current.endsAt).getTime()).toBeGreaterThan(Date.now());
+    // повторно запустить уже идущий сезон нельзя
+    expect(() => startSeason(pending.id)).toThrow(/уже идёт/);
     // показатели нового сезона обнулены
     expect(get<{ c: number }>('SELECT COUNT(*) AS c FROM player_ratings WHERE season_id = ?', current.id)!.c).toBe(0);
     expect(get<{ c: number }>('SELECT COUNT(*) AS c FROM team_ratings WHERE season_id = ?', current.id)!.c).toBe(0);
@@ -429,20 +439,26 @@ describe('Изменение коэффициентов и завершение 
     const deadlines = all<{ registration_deadline: string }>("SELECT registration_deadline FROM modes WHERE slug <> 'tournament'");
     for (const d of deadlines) expect(new Date(d.registration_deadline).getTime()).toBeGreaterThan(Date.now());
 
-    // повторный вызов идемпотентен
+    // повторный вызов идемпотентен и возвращает текущий активный сезон
     const again = rolloverSeason(seasonId, { manual: true });
     expect(again.alreadyArchived).toBe(true);
     expect(again.newSeason.id).toBe(current.id);
   });
 
-  it('ensureCurrentSeason автоматически завершает сезон с истёкшей датой', () => {
+  it('ensureCurrentSeason автоматически завершает сезон с истёкшей датой, но новый сезон ждёт запуска', () => {
     const current = getCurrentSeason()!;
     // сдвинем дату окончания в прошлое
     run('UPDATE seasons SET ends_at = ? WHERE id = ?', addDays(new Date(), -1).toISOString(), current.id);
     const next = ensureCurrentSeason();
     expect(next.id).not.toBe(current.id);
+    expect(next.status).toBe('upcoming');
     expect(get<{ status: string }>('SELECT status FROM seasons WHERE id = ?', current.id)!.status).toBe('archived');
-    // если сезон не истёк — возвращается тот же
+    expect(getCurrentSeason()).toBeNull();
+    // пока сезон не запущен — возвращается тот же ожидающий сезон
+    expect(ensureCurrentSeason().id).toBe(next.id);
+    // после запуска администратором — активный
+    const started = startSeason(next.id, { adminName: 'Тест' });
+    expect(started.status).toBe('active');
     expect(ensureCurrentSeason().id).toBe(next.id);
     void withTx;
   });

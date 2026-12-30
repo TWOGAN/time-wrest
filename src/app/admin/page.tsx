@@ -3,7 +3,7 @@ import { AlertCircle, ArrowRight, CalendarRange, Inbox, Newspaper, Plus, ScrollT
 import { guardAdminPage } from '@/lib/admin-guard';
 import { hasPermission } from '@/lib/permissions';
 import { all, get } from '@/lib/db';
-import { getCurrentSeason, getArchiveList } from '@/lib/season';
+import { getCurrentSeason, getUpcomingSeason, getArchiveList } from '@/lib/season';
 import { formatDate, formatDateTimeShort, formatMoney, daysLeft, ADMIN_LEVEL_LABELS } from '@/lib/format';
 import { firstParam, type SearchParams } from '@/lib/api';
 
@@ -12,6 +12,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
   const sp = await searchParams;
   const denied = firstParam(sp.denied, '') === '1';
   const season = getCurrentSeason();
+  const upcomingSeason = season ? null : getUpcomingSeason();
   const kpi = {
     users: get<{ c: number }>('SELECT COUNT(*) AS c FROM users')?.c ?? 0,
     players: get<{ c: number }>('SELECT COUNT(*) AS c FROM players WHERE user_id IS NOT NULL')?.c ?? 0,
@@ -104,8 +105,23 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
                 <Link href="/modes" className="btn btn-outline btn-sm">Режимы и записи</Link>
               </div>
             </>
+          ) : upcomingSeason ? (
+            <>
+              <div className="display" style={{ fontSize: '1.5rem', marginBottom: 4 }}>{upcomingSeason.name}</div>
+              <div className="small muted" style={{ marginBottom: 10 }}>
+                Сезон создан и ожидает запуска. Запустите его, чтобы открыть запись в режимы, матчи, вызовы команд и рейтинг.
+              </div>
+              {hasPermission(admin, 'season.manage') && (
+                <Link href="/admin/seasons" className="btn btn-primary btn-sm"><CalendarRange size={15} aria-hidden="true" /> Запустить сезон</Link>
+              )}
+            </>
           ) : (
-            <p className="small muted">Активный сезон не найден — он будет создан автоматически при следующем запросе.</p>
+            <>
+              <p className="small muted" style={{ marginBottom: 10 }}>Активного сезона нет. Создайте и запустите первый сезон в разделе «Сезоны и архив».</p>
+              {hasPermission(admin, 'season.manage') && (
+                <Link href="/admin/seasons" className="btn btn-primary btn-sm"><CalendarRange size={15} aria-hidden="true" /> Сезоны и архив</Link>
+              )}
+            </>
           )}
           <div className="divider" />
           <div className="small muted">В архиве сезонов: <strong style={{ color: 'var(--silver-50)' }}>{archives.length}</strong>. Последний чемпион: <strong style={{ color: 'var(--silver-50)' }}>{archives[0]?.snapshot.awards.teams[0]?.name ?? '—'}</strong>.</div>

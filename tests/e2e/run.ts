@@ -318,7 +318,7 @@ async function main() {
       await page.waitForSelector('.alert--error');
       check((await page.locator('.alert--error').textContent() ?? '').includes('Работник'), 'нет подсказки про вход сотрудника');
     });
-    await step('Гость входит, ставит и снимает лайк под новостью', async () => {
+    await step('Гость входит, ставит и снимает лайки под новостью и в профиле футболиста', async () => {
       await login(page, 'guest@timewrest.ru', 'Guest123!');
       check((await bodyText(page)).includes('Гость'), 'в кабинете нет роли «Гость»');
       await open(page, '/news');
@@ -334,6 +334,21 @@ async function main() {
         const el = document.querySelector('.like-btn');
         return !!el && Number((el.textContent ?? '').replace(/[^\d]/g, '')) === n && el.getAttribute('aria-pressed') === 'false';
       }, before, { timeout: 10000 });
+
+      // Лайк на профиле футболиста
+      await open(page, '/players/1');
+      const plike = page.locator('.like-btn').first();
+      const pbefore = Number(((await plike.textContent()) ?? '').replace(/[^\d]/g, ''));
+      await plike.click();
+      await page.waitForFunction((n) => {
+        const el = document.querySelector('.like-btn');
+        return !!el && Number((el.textContent ?? '').replace(/[^\d]/g, '')) === n && el.getAttribute('aria-pressed') === 'true';
+      }, pbefore + 1, { timeout: 10000 });
+      await plike.click();
+      await page.waitForFunction((n) => {
+        const el = document.querySelector('.like-btn');
+        return !!el && Number((el.textContent ?? '').replace(/[^\d]/g, '')) === n && el.getAttribute('aria-pressed') === 'false';
+      }, pbefore, { timeout: 10000 });
     });
     await step('Гость не попадает в админ-панель', async () => {
       await open(page, '/admin', 'domcontentloaded');
@@ -428,19 +443,116 @@ async function main() {
       await open(rp, '/modes');
       await openModeModal(rp, 'Рейтинговый');
       const ratingModal = rp.locator('.modal');
-      const btn = ratingModal.locator('button').filter({ hasText: 'Бросить вызов' });
+      const btn = ratingModal.locator('button').filter({ hasText: 'Записаться в режим' });
       check(await btn.isEnabled(), 'капитан «Атланта» должен иметь возможность записать команду в рейтинг');
       await btn.click();
       await rp.waitForFunction(() => Array.from(document.querySelectorAll('.modal button')).some((b) => (b.textContent ?? '').includes('Отменить запись')), undefined, { timeout: 10000 });
       await ratingModal.locator('button').filter({ hasText: 'Отменить запись' }).click();
       await rp.waitForFunction(() => {
         const m = document.querySelector('.modal');
-        return !!m && Array.from(m.querySelectorAll('button')).some((b) => (b.textContent ?? '').includes('Бросить вызов') && !b.hasAttribute('disabled'));
+        return !!m && Array.from(m.querySelectorAll('button')).some((b) => (b.textContent ?? '').includes('Записаться в режим') && !b.hasAttribute('disabled'));
       }, undefined, { timeout: 15000 });
       await rp.locator('.modal__close').click();
       await rctx.close();
     });
     await capCtx.close(); await plCtx.close(); await freeCtx.close();
+  }
+
+  // ── 3b. Вызовы команд и командная почта ─────────────────────────────────
+  console.log('\nВызовы команд и командная почта');
+  {
+    const { ctx: stormCtx, page: stormCap } = await newContext(browser);
+    const { ctx: titanCtx, page: titanCap } = await newContext(browser);
+    const { ctx: titanMemberCtx, page: titanMember } = await newContext(browser);
+    const callText = `E2E-вызов-${TS}`;
+    const declineReason = `E2E-причина-${TS}`;
+    const acceptNote = `E2E-согласны-${TS}`;
+
+    await step('Капитан «Шторма» бросает вызов «Титану» в «Рейтинговом» — сообщение уходит в общую почту команды', async () => {
+      await login(stormCap, 'player@timewrest.ru', 'Player123!');
+      await open(stormCap, '/modes');
+      await openModeModal(stormCap, 'Рейтинговый');
+      const modal = stormCap.locator('.modal');
+      const optVal = await modal.locator('#challenge-opponent-rating option').filter({ hasText: 'Титан' }).first().getAttribute('value');
+      check(optVal, 'в списке соперников нет «Титана»');
+      await modal.locator('#challenge-opponent-rating').selectOption(optVal!);
+      await modal.locator('#challenge-message-rating').fill(callText);
+      await modal.locator('[data-testid=challenge-submit]').click();
+      const sentAlert = modal.locator('.alert--success').filter({ hasText: 'Вызов отправлен команде «Титан»' });
+      await sentAlert.waitFor({ timeout: 10000 });
+      check(((await sentAlert.textContent()) ?? '').includes('командной почте'), 'нет подтверждения отправки вызова');
+      await stormCap.locator('.modal__close').click();
+    });
+
+    await step('Игрок «Титана» видит вызов в почте команды, но кнопки ответа доступны только капитану', async () => {
+      await login(titanMember, 'p10@timewrest.ru', 'Player123!');
+      await open(titanMember, '/account?tab=mail');
+      await titanMember.waitForSelector('[data-testid=team-mail-item]', { timeout: 15000 });
+      const item = titanMember.locator('[data-testid=team-mail-item]').filter({ hasText: callText }).first();
+      check((await item.count()) === 1, 'вызов не появился в командной почте «Титана»');
+      check(((await item.textContent()) ?? '').includes('Вызов на матч от «Шторм»'), 'в письме нет заголовка вызова');
+      check((await item.locator('button').filter({ hasText: 'Принять вызов' }).count()) === 0, 'обычный игрок не должен видеть кнопки ответа');
+      check(((await item.textContent()) ?? '').includes('только капитан'), 'нет пояснения, что отвечает капитан команды');
+    });
+
+    await step('Капитан «Титана»: отказ без причины невозможен, с причиной — ответ приходит в почту «Шторма»', async () => {
+      await login(titanCap, 'p09@timewrest.ru', 'Player123!');
+      await open(titanCap, '/account?tab=mail');
+      await titanCap.waitForSelector('[data-testid=team-mail-item]', { timeout: 15000 });
+      const item = titanCap.locator('[data-testid=team-mail-item]').filter({ hasText: callText }).first();
+      check((await item.count()) === 1, 'капитан «Титана» не видит вызов');
+      await item.locator('button').filter({ hasText: 'Отклонить вызов' }).click();
+      await titanCap.waitForFunction((needle) => {
+        const el = Array.from(document.querySelectorAll('[data-testid=team-mail-item]')).find((x) => (x.textContent ?? '').includes(needle as string));
+        return !!el && (el.textContent ?? '').includes('причину');
+      }, callText, { timeout: 10000 });
+      await titanCap.waitForTimeout(500);
+      check((await item.locator('button').filter({ hasText: 'Отклонить вызов' }).count()) === 1, 'без причины вызов не должен отклоняться');
+      await item.locator('textarea').fill(declineReason);
+      await item.locator('button').filter({ hasText: 'Отклонить вызов' }).click();
+      await titanCap.waitForFunction((reason) => {
+        const t = document.body.textContent ?? '';
+        return t.includes(reason as string) && t.includes('Отклонён');
+      }, declineReason, { timeout: 15000 });
+
+      await open(stormCap, '/account?tab=mail');
+      await stormCap.waitForSelector('[data-testid=team-mail-item]', { timeout: 15000 });
+      const stormItem = stormCap.locator('[data-testid=team-mail-item]').filter({ hasText: declineReason }).first();
+      check((await stormItem.count()) === 1, 'ответ об отказе не пришёл в командную почту «Шторма»');
+      const txt = (await stormItem.textContent()) ?? '';
+      check(txt.includes('Вызов отклонён') && txt.includes(declineReason), 'в письме нет статуса отказа или причины');
+    });
+
+    await step('Принятие вызова в «Игре»: капитан «Титана» принимает — подтверждение приходит в почту «Шторма»', async () => {
+      await open(stormCap, '/modes');
+      await openModeModal(stormCap, 'Игра');
+      const modal = stormCap.locator('.modal');
+      const optVal = await modal.locator('#challenge-opponent-game option').filter({ hasText: 'Титан' }).first().getAttribute('value');
+      check(optVal, 'в списке соперников нет «Титана» (Игра)');
+      await modal.locator('#challenge-opponent-game').selectOption(optVal!);
+      await modal.locator('#challenge-message-game').fill(`${callText} (игра)`);
+      await modal.locator('[data-testid=challenge-submit]').click();
+      await modal.locator('.alert--success').filter({ hasText: 'Вызов отправлен команде «Титан»' }).waitFor({ timeout: 10000 });
+      await stormCap.locator('.modal__close').click();
+
+      await open(titanCap, '/account?tab=mail');
+      const item = titanCap.locator('[data-testid=team-mail-item]').filter({ hasText: `${callText} (игра)` }).first();
+      await item.waitFor({ timeout: 15000 });
+      await item.locator('textarea').fill(acceptNote);
+      await item.locator('button').filter({ hasText: 'Принять вызов' }).click();
+      await titanCap.waitForFunction((note) => {
+        const t = document.body.textContent ?? '';
+        return t.includes(note as string) && t.includes('Принят');
+      }, acceptNote, { timeout: 15000 });
+
+      await open(stormCap, '/account?tab=mail');
+      await stormCap.waitForSelector('[data-testid=team-mail-item]', { timeout: 15000 });
+      const accepted = stormCap.locator('[data-testid=team-mail-item]').filter({ hasText: acceptNote }).first();
+      check((await accepted.count()) === 1, 'подтверждение принятия не пришло в почту «Шторма»');
+      check(((await accepted.textContent()) ?? '').includes('Вызов принят'), 'в письме нет заголовка о принятии вызова');
+    });
+
+    await stormCtx.close(); await titanCtx.close(); await titanMemberCtx.close();
   }
 
   // ── 4. Донаты и спонсорство ─────────────────────────────────────────────
@@ -760,6 +872,19 @@ async function main() {
       check(text.includes('news.publish'), 'в аудите нет публикации новости');
       check(text.includes('sponsor.update') || text.includes('sponsor.create'), 'в аудите нет операций со спонсорами');
       check(text.includes('user.create') && text.includes('user.delete'), 'в аудите нет операций с пользователями');
+    });
+    await step('Сезон: администратор завершает текущий сезон и запускает следующий', async () => {
+      await open(admin, '/admin/seasons');
+      await admin.locator('[data-testid=season-active] button').filter({ hasText: 'Завершить сезон' }).click();
+      await admin.locator('button').filter({ hasText: 'Да, архивировать сезон' }).click();
+      await admin.waitForSelector('[data-testid=season-pending] [data-testid=season-start]', { timeout: 20000 });
+      check(((await admin.locator('[data-testid=season-pending]').textContent()) ?? '').includes('Сезон'), 'нет карточки ожидающего сезон');
+      await admin.locator('[data-testid=season-start]').click();
+      await admin.waitForSelector('[data-testid=season-active]', { timeout: 20000 });
+      check(((await admin.locator('[data-testid=season-active]').textContent()) ?? '').includes('Активный сезон'), 'сезон не запустился');
+      await open(admin, '/admin/audit');
+      const auditText = await bodyText(admin);
+      check(auditText.includes('season.rollover') && auditText.includes('season.start'), 'действия сезона не попали в журнал аудита');
     });
     await adminCtx.close();
   }

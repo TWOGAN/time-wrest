@@ -9,6 +9,7 @@ import { formatDate, formatDateTimeShort, cn, POSITIONS } from '@/lib/format';
 import { SponsorTiles } from '@/components/SponsorTiles';
 import { AdminPlayerQuickEdit } from '@/components/admin/AdminPlayerQuickEdit';
 import { PlayerCard } from '@/components/PlayerCard';
+import { LikeButton } from '@/components/LikeButton';
 
 export async function generateMetadata({ params }: { params: Promise<{ id: string }> }): Promise<Metadata> {
   const { id } = await params;
@@ -26,11 +27,11 @@ function formatRate(value: number): string {
 
 export default async function PlayerPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const data = getPlayerProfile(Number(id));
-  if (!data) notFound();
   const user = await getSessionUser();
+  const data = getPlayerProfile(Number(id), user?.id);
+  if (!data) notFound();
   const canEdit = hasPermission(user, 'teams.manage');
-  const { player, team, rating, sponsors, trophies, recentMatches, season, archiveHistory } = data;
+  const { player, team, rating, sponsors, trophies, recentMatches, season, archiveHistory, likes } = data;
 
   const matches = rating.matches;
   const goalContribPerMatch = matches > 0 ? (rating.goals + rating.assists) / matches : 0;
@@ -122,6 +123,14 @@ export default async function PlayerPage({ params }: { params: Promise<{ id: str
                 <Link href="/top?tab=players" className="btn btn-outline btn-sm">
                   К таблице игроков <ArrowRight size={15} aria-hidden="true" />
                 </Link>
+                <LikeButton
+                  endpoint={`/api/players/${player.id}/like`}
+                  initialLiked={likes.likedByMe}
+                  initialCount={likes.count}
+                  canLike={!!user}
+                  label="Нравится"
+                  loginNext={`/players/${player.id}`}
+                />
                 <Link href="/support?tab=sponsor" className="btn btn-ghost btn-sm">
                   <Star size={15} aria-hidden="true" /> Поддержать игрока
                 </Link>

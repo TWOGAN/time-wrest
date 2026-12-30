@@ -2,23 +2,35 @@
 
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { AlertTriangle, CalendarRange, Loader2, RotateCcw, Trophy } from 'lucide-react';
+import { AlertTriangle, CalendarRange, Loader2, Play, RotateCcw, Trophy } from 'lucide-react';
 import { formatDate } from '@/lib/format';
 import { apiCall } from '@/components/account/shared';
 
 interface Props {
-  current: { id: number; name: string; startsAt: string; endsAt: string } | null;
+  active: { id: number; name: string; startsAt: string; endsAt: string } | null;
+  upcoming: { id: number; name: string } | null;
   archives: Array<{ seasonId: number; name: string; slug: string; startsAt: string; endsAt: string; archivedAt: string; champion: string | null; topPlayer: string | null; teams: number }>;
   totalMatches: number;
   totalPlayers: number;
 }
 
-export function SeasonsAdmin({ current, archives, totalMatches, totalPlayers }: Props) {
+export function SeasonsAdmin({ active, upcoming, archives, totalMatches, totalPlayers }: Props) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState('');
   const [success, setSuccess] = useState('');
+
+  async function startSeason() {
+    setBusy(true);
+    setError('');
+    setSuccess('');
+    const res = await apiCall('/api/admin/season/start', 'POST', upcoming ? { seasonId: upcoming.id } : {});
+    setBusy(false);
+    if (!res.ok) { setError(res.error); return; }
+    setSuccess(String(res.data.message ?? 'Сезон запущен.'));
+    router.refresh();
+  }
 
   async function rollover() {
     setBusy(true);
@@ -28,7 +40,7 @@ export function SeasonsAdmin({ current, archives, totalMatches, totalPlayers }: 
     setBusy(false);
     setConfirm(false);
     if (!res.ok) { setError(res.error); return; }
-    setSuccess(String(res.data.message ?? 'Сезон завершён, новый запущен.'));
+    setSuccess(String(res.data.message ?? 'Сезон завершён. Следующий сезон ожидает запуска.'));
     router.refresh();
   }
 
@@ -37,39 +49,60 @@ export function SeasonsAdmin({ current, archives, totalMatches, totalPlayers }: 
       {error && <div className="alert alert--error" role="alert"><span>{error}</span></div>}
       {success && <div className="alert alert--success" role="status"><span>{success}</span></div>}
 
-      <div className="admin-card">
-        <div className="admin-card__title"><CalendarRange size={17} aria-hidden="true" style={{ color: 'var(--blue-300)' }} /> Текущий сезон</div>
-        {current ? (
-          <>
-            <div className="display" style={{ fontSize: '1.7rem', marginBottom: 4 }}>{current.name}</div>
-            <div className="small muted" style={{ marginBottom: 12 }}>{formatDate(current.startsAt)} — {formatDate(current.endsAt)} · сыграно матчей в пересчёте: {totalMatches} · игроков в рейтинге: {totalPlayers}</div>
-            <div className="alert alert--info" style={{ marginBottom: 12 }}>
-              <AlertTriangle size={18} aria-hidden="true" />
-              <span>
-                Завершение сезона <strong>необратимо</strong>: рейтинг пересчитывается, снимок таблиц сохраняется в архив сезонов, топ-3 команд и игроков получают трофеи,
-                записи в режимы и дедлайны обновляются, после чего автоматически стартует новый сезон на 3 месяца с обнулёнными очками.
-              </span>
-            </div>
-            {!confirm ? (
-              <button type="button" className="btn btn-danger" onClick={() => setConfirm(true)}><RotateCcw size={16} aria-hidden="true" /> Завершить сезон и запустить новый</button>
-            ) : (
-              <div className="card card--graphite card-pad" style={{ padding: '0.95rem' }}>
-                <div style={{ fontWeight: 600, color: 'var(--silver-50)', marginBottom: 6 }}>Точно завершить «{current.name}» досрочно?</div>
-                <p className="small muted" style={{ marginBottom: 10 }}>Текущие даты сезона зафиксируются моментом архивации. Игроки и команды получат награды по текущим таблицам.</p>
-                <div className="flex flex-wrap gap-2">
-                  <button type="button" className="btn btn-danger" onClick={rollover} disabled={busy}>{busy ? <Loader2 size={15} className="spin" aria-hidden="true" /> : <RotateCcw size={15} aria-hidden="true" />} Да, архивировать и запустить новый сезон</button>
-                  <button type="button" className="btn btn-outline" onClick={() => setConfirm(false)} disabled={busy}>Отмена</button>
-                </div>
+      {active ? (
+        <div className="admin-card" data-testid="season-active">
+          <div className="admin-card__title"><CalendarRange size={17} aria-hidden="true" style={{ color: 'var(--blue-300)' }} /> Активный сезон</div>
+          <div className="display" style={{ fontSize: '1.7rem', marginBottom: 4 }}>{active.name}</div>
+          <div className="small muted" style={{ marginBottom: 12 }}>{formatDate(active.startsAt)} — {formatDate(active.endsAt)} · сыграно матчей в пересчёте: {totalMatches} · игроков в рейтинге: {totalPlayers}</div>
+          <div className="alert alert--info" style={{ marginBottom: 12 }}>
+            <AlertTriangle size={18} aria-hidden="true" />
+            <span>
+              Завершение сезона <strong>необратимо</strong>: рейтинг пересчитывается, снимок таблиц сохраняется в архив сезонов, топ-3 команд и игроков получают трофеи.
+              Следующий сезон будет создан, но <strong>не запустится автоматически</strong> — его нужно запустить отдельно кнопкой «Запустить сезон».
+            </span>
+          </div>
+          {!confirm ? (
+            <button type="button" className="btn btn-danger" onClick={() => setConfirm(true)}><RotateCcw size={16} aria-hidden="true" /> Завершить сезон</button>
+          ) : (
+            <div className="card card--graphite card-pad" style={{ padding: '0.95rem' }}>
+              <div style={{ fontWeight: 600, color: 'var(--silver-50)', marginBottom: 6 }}>Точно завершить «{active.name}»?</div>
+              <p className="small muted" style={{ marginBottom: 10 }}>Текущие даты сезона зафиксируются моментом архивации. Игроки и команды получат награды по текущим таблицам. Следующий сезон появится ниже и будет ждать запуска.</p>
+              <div className="flex flex-wrap gap-2">
+                <button type="button" className="btn btn-danger" onClick={rollover} disabled={busy}>{busy ? <Loader2 size={15} className="spin" aria-hidden="true" /> : <RotateCcw size={15} aria-hidden="true" />} Да, архивировать сезон</button>
+                <button type="button" className="btn btn-outline" onClick={() => setConfirm(false)} disabled={busy}>Отмена</button>
               </div>
-            )}
-            <p className="hint" style={{ marginTop: 12 }}>
-              Автоматически сезон завершается при наступлении даты окончания — при любом заходе на сайт или по расписанию через <code>POST /api/cron/season</code> с секретом <code>CRON_SECRET</code> (или командой <code>npm run season:rollover</code>).
-            </p>
-          </>
-        ) : (
-          <p className="small muted">Активного сезона нет. Кнопка ниже создаст новый сезон.</p>
-        )}
-      </div>
+            </div>
+          )}
+          <p className="hint" style={{ marginTop: 12 }}>
+            Если сезон не завершить вручную, он автоматически архивируется при наступлении даты окончания (при заходе на сайт или по <code>POST /api/cron/season</code> с секретом <code>CRON_SECRET</code>). Следующий сезон при этом всё равно будет ждать запуска администратором.
+          </p>
+        </div>
+      ) : (
+        <div className="admin-card" data-testid="season-pending">
+          <div className="admin-card__title"><Play size={17} aria-hidden="true" style={{ color: 'var(--accent)' }} /> Сезон ожидает запуска</div>
+          {upcoming ? (
+            <>
+              <div className="display" style={{ fontSize: '1.7rem', marginBottom: 4 }}>{upcoming.name}</div>
+              <p className="small muted" style={{ marginBottom: 12, maxWidth: 760 }}>
+                Сезон создан, но ещё не запущен: матчи, запись в режимы, вызовы команд и рейтинг начнут работать после старта.
+                При запуске дата старта — сейчас, окончание — через 3 месяца, дедлайны записи в «Игру» и «Рейтинговый» — через 30 дней.
+              </p>
+              <button type="button" className="btn btn-primary btn-lg" onClick={startSeason} disabled={busy} data-testid="season-start">
+                {busy ? <Loader2 size={17} className="spin" aria-hidden="true" /> : <Play size={17} aria-hidden="true" />} Запустить сезон
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="small muted" style={{ marginBottom: 12, maxWidth: 760 }}>
+                Активного сезона и сезона, ожидающего запуска, нет. Кнопка ниже создаст следующий сезон по календарю и сразу запустит его на 3 месяца.
+              </p>
+              <button type="button" className="btn btn-primary btn-lg" onClick={startSeason} disabled={busy} data-testid="season-start">
+                {busy ? <Loader2 size={17} className="spin" aria-hidden="true" /> : <Play size={17} aria-hidden="true" />} Создать и запустить сезон
+              </button>
+            </>
+          )}
+        </div>
+      )}
 
       <div className="admin-card">
         <div className="admin-card__title"><Trophy size={17} aria-hidden="true" style={{ color: 'var(--amber-400)' }} /> Архив сезонов <span className="tag tag--silver">{archives.length}</span></div>

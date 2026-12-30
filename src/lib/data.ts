@@ -5,6 +5,8 @@ import { donationProvider } from './payments';
 import { getNumericSetting, getRulesMap, getSettings, getRuleDefinitions } from './settings';
 import { comparePlayers, compareTeams } from './scoring';
 import { escapeLike, nowIso } from './utils';
+import { listChallengeTeams, listChallengesForTeam } from './challenges';
+import type { ChallengeTeamOption, TeamChallengeView } from './challenge-types';
 
 export const PAGE_SIZE_PLAYERS = 12;
 export const PAGE_SIZE_TEAMS = 8;
@@ -485,6 +487,12 @@ export interface ModesPageData {
     registrationDeadlineBlock?: string | null;
   };
   registrationModeIds: number[];
+  /** Активен ли сезон (запущен администратором): запись в режимы и вызовы доступны только в активном сезоне */
+  seasonActive: boolean;
+  /** Команды, которым можно бросить вызов (все активные, кроме своей) */
+  challengeTeams: ChallengeTeamOption[];
+  /** Вызовы команды зрителя в текущем сезоне (входящие и исходящие) */
+  myChallenges: TeamChallengeView[];
 }
 
 function loadTournamentCard(t: { id: number; title: string; month: string; description: string | null; registration_deadline: string; slot_limit: number; status: string; prize_info: string | null }): TournamentCard {
@@ -520,6 +528,8 @@ function loadTournamentCard(t: { id: number; title: string; month: string; descr
 
 export function getModesPageData(viewer: { userId: number; playerId: number | null; teamId: number | null; isCaptain: boolean } | null): ModesPageData {
   const season = ensureCurrentSeason();
+  const activeNow = getCurrentSeason();
+  const seasonActive = !!activeNow && activeNow.id === season.id;
   const now = nowIso();
   const modesRaw = all<{
     id: number; slug: string; name: string; tagline: string | null; description: string; schedule: string | null;
@@ -583,7 +593,7 @@ export function getModesPageData(viewer: { userId: number; playerId: number | nu
     const slotsFull = m.slug === 'tournament'
       ? !openTournament || openTournament.registered.length >= openTournament.slotLimit
       : registrations.length >= m.slot_limit;
-    const canRegister = !!viewer?.isCaptain && !viewerReg && !deadlinePassed && !slotsFull;
+    const canRegister = seasonActive && !!viewer?.isCaptain && !viewerReg && !deadlinePassed && !slotsFull;
 
     modes.push({
       id: m.id, slug: m.slug, name: m.name, tagline: m.tagline, description: m.description, schedule: m.schedule,
@@ -599,6 +609,9 @@ export function getModesPageData(viewer: { userId: number; playerId: number | nu
       ? { authenticated: true, hasPlayer: viewer.playerId !== null, teamId: viewer.teamId, teamName: null, rosterCount: 0, isCaptain: viewer.isCaptain }
       : { authenticated: false, hasPlayer: false, teamId: null, teamName: null, rosterCount: 0, isCaptain: false },
     registrationModeIds,
+    seasonActive,
+    challengeTeams: listChallengeTeams(viewer?.teamId ?? null),
+    myChallenges: viewer?.teamId ? listChallengesForTeam(viewer.teamId, season.id, { isCaptain: viewer.isCaptain }) : [],
   };
 }
 
@@ -697,9 +710,10 @@ export interface PlayerProfileData {
   recentMatches: Array<{ matchId: number; playedAt: string; opponentName: string; opponentLogo: string | null; scoreFor: number; scoreAgainst: number; result: 'W' | 'D' | 'L'; goals: number; assists: number; points: number; modeName: string; isStarter: boolean }>;
   season: SeasonRow;
   archiveHistory: Array<{ seasonName: string; points: number; goals: number; assists: number; rank: number; teamName: string | null }>;
+  likes: { count: number; likedByMe: boolean };
 }
 
-export function getPlayerProfile(playerId: number): PlayerProfileData | null {
+export function getPlayerProfile(playerId: number, viewerUserId?: number | null): PlayerProfileData | null {
   const season = ensureCurrentSeason();
   const p = get<{ id: number; display_name: string; position: string; number: number | null; bio: string | null; avatar_url: string | null; created_at: string }>(
     `SELECT p.id, p.display_name, p.position, p.number, p.bio, COALESCE(p.avatar_url, u.avatar_url) AS avatar_url, p.created_at
@@ -770,6 +784,12 @@ export function getPlayerProfile(playerId: number): PlayerProfileData | null {
     player: { id: p.id, name: p.display_name, position: p.position, number: p.number, bio: p.bio, avatarUrl: p.avatar_url, createdAt: p.created_at },
     team: teamRow ? { id: teamRow.id, name: teamRow.name, logoUrl: teamRow.logo_url, city: teamRow.city, isCaptain: !!teamRow.is_captain } : null,
     rating, sponsors, trophies, recentMatches, season, archiveHistory,
+    likes: {
+      count: get<{ c: number }>('SELECT COUNT(*) AS c FROM player_likes WHERE player_id = ?', playerId)?.c ?? 0,
+      likedByMe: viewerUserId
+        ? !!get('SELECT player_id FROM player_likes WHERE player_id = ? AND user_id = ?', playerId, viewerUserId)
+        : false,
+    },
   };
 }
 

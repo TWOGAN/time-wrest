@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  AlertCircle, CheckCircle2, Copy, Crown, KeyRound, LayoutDashboard, Settings, Shield, Sparkles, Trophy, User, UserPlus, Users,
+  AlertCircle, CheckCircle2, Copy, Crown, KeyRound, LayoutDashboard, Mail, Settings, Shield, Sparkles, Trophy, User, UserPlus, Users,
 } from 'lucide-react';
 import type { AccountData } from '@/lib/account-types';
 import { cn, formatDate, formatDateTime, ROLE_LABELS, POSITIONS } from '@/lib/format';
@@ -13,8 +13,9 @@ import { SponsorTiles } from '@/components/SponsorTiles';
 import { apiCall, type Notify } from './shared';
 import { TeamTab } from './TeamTab';
 import { SettingsTab } from './SettingsTab';
+import { TeamMailTab } from './TeamMailTab';
 
-type Tab = 'overview' | 'team' | 'settings';
+type Tab = 'overview' | 'team' | 'mail' | 'settings';
 
 export function AccountClient({ data, initialTab }: { data: AccountData; initialTab: Tab }) {
   const router = useRouter();
@@ -104,6 +105,10 @@ export function AccountClient({ data, initialTab }: { data: AccountData; initial
                 <Shield size={17} aria-hidden="true" /> Команда
                 {pendingCount > 0 && <span className="badge-count" style={{ marginLeft: 'auto' }}>{pendingCount}</span>}
               </button>
+              <button type="button" className={cn('account-nav__item', tab === 'mail' && 'account-nav__item--active')} onClick={() => switchTab('mail')} data-testid="account-nav-mail">
+                <Mail size={17} aria-hidden="true" /> Почта команды
+                {data.teamMailUnread > 0 && <span className="badge-count" style={{ marginLeft: 'auto' }}>{data.teamMailUnread}</span>}
+              </button>
               <button type="button" className={cn('account-nav__item', tab === 'settings' && 'account-nav__item--active')} onClick={() => switchTab('settings')}>
                 <Settings size={17} aria-hidden="true" /> Настройки
               </button>
@@ -124,6 +129,7 @@ export function AccountClient({ data, initialTab }: { data: AccountData; initial
             <OverviewTab data={data} onUpgrade={upgradeToPlayer} busy={busy} onRegenerateCode={regenerateCode} onGoTeam={() => switchTab('team')} />
           )}
           {tab === 'team' && <TeamTab data={data} notify={notify} onUpgrade={upgradeToPlayer} busy={busy} />}
+          {tab === 'mail' && <TeamMailTab data={data} notify={notify} />}
           {tab === 'settings' && <SettingsTab data={data} notify={notify} />}
         </div>
       </div>

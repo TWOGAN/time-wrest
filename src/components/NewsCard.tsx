@@ -35,7 +35,7 @@ export function NewsCard({ post, canLike }: { post: NewsPost; canLike: boolean }
         </h3>
         {post.excerpt && <p className="news-card__excerpt">{post.excerpt}</p>}
         <div className="news-card__footer">
-          <LikeButton newsId={post.id} initialLiked={post.likedByMe} initialCount={post.likesCount} canLike={canLike} />
+          <LikeButton endpoint={`/api/news/${post.id}/like`} initialLiked={post.likedByMe} initialCount={post.likesCount} canLike={canLike} />
           <Link href={`/news/${post.slug}`} className="link-arrow">
             Читать <ArrowRight size={15} aria-hidden="true" />
           </Link>

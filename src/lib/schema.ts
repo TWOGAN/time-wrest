@@ -95,7 +95,7 @@ CREATE TABLE IF NOT EXISTS seasons (
   slug TEXT NOT NULL UNIQUE,
   starts_at TEXT NOT NULL,
   ends_at TEXT NOT NULL,
-  status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('active','archived')),
+  status TEXT NOT NULL DEFAULT 'active' CHECK(status IN ('upcoming','active','archived')),
   archived_at TEXT,
   created_at TEXT NOT NULL
 );
@@ -457,4 +457,49 @@ CREATE TABLE IF NOT EXISTS league_applications (
   created_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_league_applications_status ON league_applications(status, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS player_likes (
+  player_id INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  created_at TEXT NOT NULL,
+  PRIMARY KEY (player_id, user_id)
+);
+CREATE INDEX IF NOT EXISTS idx_player_likes_player ON player_likes(player_id);
+
+CREATE TABLE IF NOT EXISTS team_challenges (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  season_id INTEGER NOT NULL REFERENCES seasons(id) ON DELETE CASCADE,
+  mode_id INTEGER NOT NULL REFERENCES modes(id) ON DELETE CASCADE,
+  from_team_id INTEGER NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+  to_team_id INTEGER NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+  created_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  message TEXT,
+  status TEXT NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','accepted','declined','cancelled')),
+  response_note TEXT,
+  responded_by INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  responded_at TEXT,
+  created_at TEXT NOT NULL,
+  updated_at TEXT
+);
+CREATE INDEX IF NOT EXISTS idx_team_challenges_to ON team_challenges(to_team_id, status);
+CREATE INDEX IF NOT EXISTS idx_team_challenges_from ON team_challenges(from_team_id, status);
+CREATE INDEX IF NOT EXISTS idx_team_challenges_season ON team_challenges(season_id, mode_id);
+
+CREATE TABLE IF NOT EXISTS team_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  team_id INTEGER NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+  kind TEXT NOT NULL DEFAULT 'info' CHECK(kind IN ('challenge','challenge_accepted','challenge_declined','challenge_cancelled','info')),
+  title TEXT NOT NULL,
+  body TEXT NOT NULL,
+  challenge_id INTEGER REFERENCES team_challenges(id) ON DELETE SET NULL,
+  created_at TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_team_messages_team ON team_messages(team_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS team_mail_visits (
+  team_id INTEGER NOT NULL REFERENCES teams(id) ON DELETE CASCADE,
+  player_id INTEGER NOT NULL REFERENCES players(id) ON DELETE CASCADE,
+  last_seen_at TEXT NOT NULL,
+  PRIMARY KEY (team_id, player_id)
+);
 `;

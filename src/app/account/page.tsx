@@ -9,6 +9,8 @@ import { hasPermission, isStaff } from '@/lib/permissions';
 import { ADMIN_LEVEL_LABELS, ROLE_LABELS } from '@/lib/format';
 import { firstParam, type SearchParams } from '@/lib/api';
 import type { AccountData, AccountPlayer, AccountTeam, MyRequest, PendingInvite, PendingRequest, RosterMember, TeamOption } from '@/lib/account-types';
+import type { TeamMailItem } from '@/lib/challenge-types';
+import { listTeamMessages, unreadTeamMailCount } from '@/lib/challenges';
 import { AccountClient } from '@/components/account/AccountClient';
 
 export const metadata: Metadata = {
@@ -42,6 +44,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   let myInvites: PendingInvite[] = [];
   let myRequests: MyRequest[] = [];
   let teams: TeamOption[] = [];
+  let teamMail: TeamMailItem[] = [];
+  let teamMailUnread = 0;
   const sponsorsMap = new Map<number, AccountData['sponsors'][number]>();
 
   const seasonName = season.name;
@@ -79,6 +83,9 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
         logoUrl: activeTeam.logoUrl, isCaptain, rosterCount: roster.length,
         points: tr?.points ?? 0, rank: tr?.rank ?? null,
       };
+      // Командная почта — общий ящик для всех игроков команды
+      teamMail = listTeamMessages(activeTeam.id, { viewerIsCaptain: isCaptain });
+      teamMailUnread = player ? unreadTeamMailCount(activeTeam.id, player.id) : 0;
       for (const s of getActiveSponsors({ teamId: activeTeam.id })) {
         sponsorsMap.set(s.id, { id: s.id, name: s.name, kind: s.kind, entityType: s.entityType, entityName: s.entityName, logoUrl: s.logoUrl, endsAt: s.endsAt });
       }
@@ -152,9 +159,11 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
     sponsors: [...sponsorsMap.values()],
     staff,
     seasonName,
+    teamMail,
+    teamMailUnread,
   };
 
-  const safeTab: 'overview' | 'team' | 'settings' = initialTab === 'team' || initialTab === 'settings' ? initialTab : 'overview';
+  const safeTab: 'overview' | 'team' | 'mail' | 'settings' = initialTab === 'team' || initialTab === 'mail' || initialTab === 'settings' ? initialTab : 'overview';
   void ROLE_LABELS;
 
   return (

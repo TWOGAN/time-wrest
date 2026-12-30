@@ -5,10 +5,12 @@ import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
-  AlertCircle, ArrowRight, CheckCircle2, Clock, Loader2, Lock, Shield, Trophy, Users, X, XCircle,
+  AlertCircle, ArrowRight, CheckCircle2, Clock, Loader2, Lock, Shield, Swords, Trophy, Users, X, XCircle,
 } from 'lucide-react';
 import type { ModesPageData, ModeCard } from '@/lib/data';
-import { cn, formatDateTime, plural } from '@/lib/format';
+import type { ChallengeTeamOption, TeamChallengeView } from '@/lib/challenge-types';
+import { CHALLENGE_STATUS_LABELS } from '@/lib/challenge-types';
+import { cn, formatDateTime, formatDateTimeShort, plural } from '@/lib/format';
 
 interface Viewer {
   authenticated: boolean;
@@ -27,7 +29,8 @@ interface Props {
 const MODE_ACCENTS = ['var(--blue-300)', 'var(--burgundy-300)', 'var(--silver-200)'];
 
 function actionLabel(mode: ModeCard): string {
-  return mode.slug === 'tournament' ? 'Подать заявку' : 'Бросить вызов';
+  if (mode.slug === 'tournament') return 'Подать заявку';
+  return 'Записаться в режим';
 }
 
 export function ModesClient({ data, viewer }: Props) {
@@ -35,6 +38,7 @@ export function ModesClient({ data, viewer }: Props) {
   const [mounted, setMounted] = useState(false);
   const [openSlug, setOpenSlug] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [challengeBusy, setChallengeBusy] = useState(false);
   const [notice, setNotice] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const [override, setOverride] = useState<{ slug: string; registrationId: number } | null>(null);
 
@@ -66,7 +70,46 @@ export function ModesClient({ data, viewer }: Props) {
   function openModal(slug: string) {
     setNotice(null);
     setBusy(false);
+    setChallengeBusy(false);
     setOpenSlug(slug);
+  }
+
+  async function sendChallenge(mode: ModeCard, toTeamId: number, message: string): Promise<boolean> {
+    setChallengeBusy(true);
+    setNotice(null);
+    try {
+      const res = await fetch('/api/challenges', {
+        method: 'POST', headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ modeSlug: mode.slug, toTeamId, message: message.trim() || null }),
+      });
+      const json = (await res.json()) as { ok?: boolean; error?: string; message?: string };
+      if (!res.ok) { setNotice({ type: 'error', text: json.error ?? 'Не удалось отправить вызов.' }); return false; }
+      setNotice({ type: 'success', text: json.message ?? 'Вызов отправлен.' });
+      router.refresh();
+      return true;
+    } catch {
+      setNotice({ type: 'error', text: 'Сеть недоступна. Попробуйте ещё раз.' });
+      return false;
+    } finally {
+      setChallengeBusy(false);
+    }
+  }
+
+  async function cancelChallengeById(id: number) {
+    if (!window.confirm('Отменить вызов? Соперник получит уведомление в командной почте.')) return;
+    setChallengeBusy(true);
+    setNotice(null);
+    try {
+      const res = await fetch(`/api/challenges/${id}/cancel`, { method: 'POST' });
+      const json = (await res.json()) as { ok?: boolean; error?: string; message?: string };
+      if (!res.ok) { setNotice({ type: 'error', text: json.error ?? 'Не удалось отменить вызов.' }); return; }
+      setNotice({ type: 'success', text: json.message ?? 'Вызов отменён.' });
+      router.refresh();
+    } catch {
+      setNotice({ type: 'error', text: 'Сеть недоступна. Попробуйте ещё раз.' });
+    } finally {
+      setChallengeBusy(false);
+    }
   }
 
   function closeModal() {
@@ -144,13 +187,19 @@ export function ModesClient({ data, viewer }: Props) {
               mode={activeMode}
               viewer={viewer}
               busy={busy}
+              challengeBusy={challengeBusy}
               notice={notice}
+              seasonActive={data.seasonActive}
+              challengeTeams={data.challengeTeams}
+              challenges={data.myChallenges.filter((c) => c.modeSlug === activeMode.slug)}
               registrationId={
                 activeMode.registrations.find((r) => r.teamId === viewer.teamId)?.registrationId
                 ?? (override?.slug === activeMode.slug ? override.registrationId : null)
               }
               onRegister={() => register(activeMode)}
               onCancel={(id) => cancel(activeMode, id)}
+              onChallenge={(toTeamId, message) => sendChallenge(activeMode, toTeamId, message)}
+              onCancelChallenge={(id) => cancelChallengeById(id)}
             />
           </div>
         </div>,
@@ -160,14 +209,20 @@ export function ModesClient({ data, viewer }: Props) {
   );
 }
 
-function ModeModalContent({ mode, viewer, busy, notice, registrationId, onRegister, onCancel }: {
+function ModeModalContent({ mode, viewer, busy, challengeBusy, notice, seasonActive, challengeTeams, challenges, registrationId, onRegister, onCancel, onChallenge, onCancelChallenge }: {
   mode: ModeCard;
   viewer: Viewer;
   busy: boolean;
+  challengeBusy: boolean;
   notice: { type: 'success' | 'error'; text: string } | null;
+  seasonActive: boolean;
+  challengeTeams: ChallengeTeamOption[];
+  challenges: TeamChallengeView[];
   registrationId: number | null;
   onRegister: () => void;
   onCancel: (id: number) => void;
+  onChallenge: (toTeamId: number, message: string) => Promise<boolean>;
+  onCancelChallenge: (id: number) => void;
 }) {
   const accent = MODE_ACCENTS[Math.max(0, ['game', 'rating', 'tournament'].indexOf(mode.slug)) % MODE_ACCENTS.length];
   const label = actionLabel(mode);
@@ -220,6 +275,7 @@ function ModeModalContent({ mode, viewer, busy, notice, registrationId, onRegist
     if (!viewer.isCaptain) reason = `Запись доступна только капитану команды${viewer.teamName ? ` «${viewer.teamName}»` : ''}.`;
     else if (mode.slug === 'tournament' && !mode.openTournament) reason = 'Сейчас нет открытой записи на турнир.';
     else if (viewer.rosterCount < 6) reason = `В команде ${viewer.rosterCount} ${plural(viewer.rosterCount, 'игрок', 'игрока', 'игроков')} — нужно минимум 6.`;
+    else if (!seasonActive) reason = 'Сезон ещё не запущен администратором — запись откроется после старта сезона.';
     else if (deadlinePassed) reason = 'Дедлайн записи прошёл.';
     else if (full) reason = 'Свободные слоты закончились.';
     else if (!mode.canRegister) reason = 'Запись в этот режим сейчас недоступна.';
@@ -283,6 +339,143 @@ function ModeModalContent({ mode, viewer, busy, notice, registrationId, onRegist
       )}
 
       {body}
+
+      {mode.slug !== 'tournament' && (
+        <ChallengeSection
+          mode={mode}
+          viewer={viewer}
+          seasonActive={seasonActive}
+          teams={challengeTeams}
+          challenges={challenges}
+          busy={challengeBusy}
+          onSend={onChallenge}
+          onCancel={onCancelChallenge}
+        />
+      )}
     </>
+  );
+}
+
+function ChallengeSection({ mode, viewer, seasonActive, teams, challenges, busy, onSend, onCancel }: {
+  mode: ModeCard;
+  viewer: Viewer;
+  seasonActive: boolean;
+  teams: ChallengeTeamOption[];
+  challenges: TeamChallengeView[];
+  busy: boolean;
+  onSend: (toTeamId: number, message: string) => Promise<boolean>;
+  onCancel: (id: number) => void;
+}) {
+  const [opponentId, setOpponentId] = useState('');
+  const [message, setMessage] = useState('');
+  const [localError, setLocalError] = useState('');
+
+  const ownTeamId = viewer.teamId;
+  const available = viewer.authenticated && viewer.hasPlayer && !!ownTeamId && viewer.isCaptain && seasonActive && viewer.rosterCount >= 6 && teams.length > 0;
+  const pendingOutgoing = challenges.filter((c) => c.status === 'pending' && c.fromTeamId === ownTeamId);
+  const pendingIncoming = challenges.filter((c) => c.status === 'pending' && c.toTeamId === ownTeamId);
+
+  let hint = '';
+  if (!viewer.authenticated) hint = 'Войдите как капитан команды, чтобы бросить вызов.';
+  else if (!viewer.hasPlayer) hint = 'Сначала активируйте игровой профиль.';
+  else if (!viewer.teamId) hint = 'Сначала создайте команду или вступите в неё.';
+  else if (!viewer.isCaptain) hint = `Бросить вызов может только капитан команды${viewer.teamName ? ` «${viewer.teamName}»` : ''}.`;
+  else if (!seasonActive) hint = 'Сезон ещё не запущен администратором — вызовы откроются после старта сезона.';
+  else if (viewer.rosterCount < 6) hint = `В команде ${viewer.rosterCount} ${plural(viewer.rosterCount, 'игрок', 'игрока', 'игроков')} — для вызова нужно минимум 6 игроков (основа 6 + 2 запасных).`;
+  else if (teams.length === 0) hint = 'Пока нет других команд, которым можно бросить вызов.';
+
+  async function submit() {
+    const id = Number(opponentId);
+    if (!id) { setLocalError('Выберите команду, которой хотите бросить вызов.'); return; }
+    setLocalError('');
+    const ok = await onSend(id, message);
+    if (ok) { setOpponentId(''); setMessage(''); }
+  }
+
+  return (
+    <div style={{ marginTop: 18, paddingTop: 16, borderTop: '1px solid var(--border)' }} data-testid="challenge-section">
+      <div className="eyebrow">Вызов команде</div>
+      <p className="small muted" style={{ margin: '8px 0 12px' }}>
+        Бросьте вызов любой команде лиги на матч в режиме «{mode.name}». Соперник получит сообщение в командной почте
+        (её видят все игроки команды) и сможет принять вызов или отклонить его с указанием причины — ответ придёт в вашу командную почту.
+      </p>
+
+      {pendingIncoming.length > 0 && (
+        <div className="alert alert--info" style={{ marginBottom: 10, flexWrap: 'wrap' }}>
+          <Swords size={16} aria-hidden="true" />
+          <span>
+            Вашей команде {pendingIncoming.length === 1 ? 'бросили вызов' : 'бросили вызовы'}: {pendingIncoming.map((c) => `«${c.fromTeamName}»`).join(', ')}.
+            {viewer.isCaptain ? ' Ответьте в командной почте.' : ' Ответит капитан команды в командной почте.'}
+          </span>
+          <Link href="/account?tab=mail" className="btn btn-outline btn-sm" style={{ marginLeft: 'auto' }}>Почта команды</Link>
+        </div>
+      )}
+
+      {available ? (
+        <div style={{ display: 'grid', gap: 10 }}>
+          <div className="field">
+            <label className="label" htmlFor={`challenge-opponent-${mode.slug}`}>Кому бросить вызов</label>
+            <select
+              id={`challenge-opponent-${mode.slug}`}
+              className="select"
+              value={opponentId}
+              onChange={(e) => { setOpponentId(e.target.value); setLocalError(''); }}
+              disabled={busy}
+              aria-invalid={!!localError}
+            >
+              <option value="">Выберите команду…</option>
+              {teams.map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.name}{t.city ? ` · ${t.city}` : ''} (состав {t.rosterCount}/6)
+                </option>
+              ))}
+            </select>
+            {localError && <span className="error-text">{localError}</span>}
+          </div>
+          <div className="field">
+            <label className="label" htmlFor={`challenge-message-${mode.slug}`}>Сообщение сопернику (необязательно)</label>
+            <textarea
+              id={`challenge-message-${mode.slug}`}
+              className="textarea"
+              style={{ minHeight: 64 }}
+              placeholder="Например: готовы сыграть в эту субботу после 19:00"
+              maxLength={500}
+              value={message}
+              onChange={(e) => setMessage(e.target.value)}
+              disabled={busy}
+            />
+          </div>
+          <button type="button" className="btn btn-primary btn-block" onClick={() => void submit()} disabled={busy || !opponentId} data-testid="challenge-submit">
+            {busy ? <Loader2 size={16} className="spin" aria-hidden="true" /> : <Swords size={16} aria-hidden="true" />} Бросить вызов
+          </button>
+        </div>
+      ) : (
+        <>
+          <button type="button" className="btn btn-outline btn-block" disabled data-testid="challenge-submit">
+            <Swords size={16} aria-hidden="true" /> Бросить вызов
+          </button>
+          {hint && <p className="hint" style={{ marginTop: 8 }}>{hint}</p>}
+        </>
+      )}
+
+      {pendingOutgoing.length > 0 && (
+        <div style={{ marginTop: 14, display: 'grid', gap: 6 }}>
+          <div className="label">Ваши исходящие вызовы</div>
+          {pendingOutgoing.map((c) => (
+            <div key={c.id} className="flex flex-wrap items-center gap-2 small" style={{ padding: '8px 10px', border: '1px solid var(--border)' }}>
+              <span style={{ flex: '1 1 170px', minWidth: 0 }}>
+                Ждём ответа от «{c.toTeamName}» · {formatDateTimeShort(c.createdAt)}
+              </span>
+              <span className="tag tag--amber">{CHALLENGE_STATUS_LABELS[c.status]}</span>
+              {c.canCancel && (
+                <button type="button" className="btn btn-ghost btn-sm" onClick={() => onCancel(c.id)} disabled={busy}>
+                  Отменить вызов
+                </button>
+              )}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
   );
 }

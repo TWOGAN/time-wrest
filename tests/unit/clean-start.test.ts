@@ -13,6 +13,7 @@ process.env.AUTH_SECRET = process.env.AUTH_SECRET || 'test-secret-for-clean-star
 import { all, closeDb, get, run } from '../../src/lib/db';
 import { hashPassword, verifyPassword } from '../../src/lib/auth';
 import { cleanLeagueDatabase } from '../../src/lib/clean-start';
+import { getCurrentSeason, startSeason } from '../../src/lib/season';
 
 afterAll(() => {
   closeDb();
@@ -75,11 +76,13 @@ describe('Чистый старт лиги (удаление всех данны
     }
 
     // Сезон 1 стартует сейчас
-    const seasons = all<{ name: string; slug: string; status: string }>('SELECT name, slug, status FROM seasons');
+    const seasons = all<{ id: number; name: string; slug: string; status: string }>('SELECT id, name, slug, status FROM seasons');
     expect(seasons).toHaveLength(1);
     expect(seasons[0].name).toMatch(/^Сезон 1 · /);
     expect(seasons[0].slug).toBe('season-1');
-    expect(seasons[0].status).toBe('active');
+    // сезон создан, но ждёт запуска администратором
+    expect(seasons[0].status).toBe('upcoming');
+    expect(getCurrentSeason()).toBeNull();
     expect(res.seasonName).toBe(seasons[0].name);
 
     // Режимы
@@ -98,6 +101,12 @@ describe('Чистый старт лиги (удаление всех данны
     expect(fs.existsSync(uploadsDir) ? fs.readdirSync(uploadsDir) : []).toEqual([]);
     expect(fs.existsSync(path.join(dataDir, 'vk-notifications.log'))).toBe(false);
     expect(fs.readFileSync(path.join(dataDir, 'seed-credentials.txt'), 'utf8')).toContain('ЧИСТЫЙ СТАРТ');
+
+    // запуск сезона администратором переводит его в активный и обновляет дедлайны режимов
+    const started = startSeason(seasons[0].id, { adminName: 'Тест' });
+    expect(started.status).toBe('active');
+    expect(getCurrentSeason()?.id).toBe(seasons[0].id);
+    expect(get<{ registration_deadline: string }>("SELECT registration_deadline FROM modes WHERE slug = 'game'")?.registration_deadline).toBeTruthy();
   });
 
   it('без --reset-password сохраняет прежний пароль администратора', () => {
