@@ -360,6 +360,8 @@ npm run test:e2e  # 43 E2E-шага (Playwright-core + Edge/Chrome), нужен 
 ## Деплой и автодеплой
 
 > Сравнение всех бесплатных площадок (Railway, Fly.io, Northflank, alwaysdata, Oracle/GCP, российские варианты) с лимитами и рекомендациями — в [`docs/FREE_HOSTING.md`](docs/FREE_HOSTING.md).
+>
+> **Действующий продакшен на Railway** (GitHub Actions → GHCR-образ → Railway + Volume 500 МБ, переменные, обновление): [`docs/RAILWAY_DEPLOY.md`](docs/RAILWAY_DEPLOY.md).
 
 ### Вариант 1. Docker / Render (рекомендуется)
 
