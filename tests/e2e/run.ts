@@ -625,7 +625,7 @@ async function main() {
     });
 
     await step('Все разделы админ-панели открываются (200) без ошибок', async () => {
-      for (const p of ['/admin', '/admin/matches', '/admin/matches/new', '/admin/matches/16', '/admin/news', '/admin/news/new', '/admin/news/1', '/admin/teams', '/admin/players', '/admin/users', '/admin/applications', '/admin/staff', '/admin/modes', '/admin/rules', '/admin/sponsors', '/admin/seasons', '/admin/audit']) {
+      for (const p of ['/admin', '/admin/matches', '/admin/matches/new', '/admin/matches/16', '/admin/news', '/admin/news/new', '/admin/news/1', '/admin/teams', '/admin/players', '/admin/users', '/admin/applications', '/admin/staff', '/admin/modes', '/admin/rules', '/admin/integrations', '/admin/sponsors', '/admin/seasons', '/admin/audit']) {
         const status = await open(admin, p, 'domcontentloaded');
         await admin.waitForTimeout(200);
         check(status === 200, `${p} вернул ${status}`);
@@ -691,6 +691,22 @@ async function main() {
       await open(admin, '/admin/audit');
       const auditText = await bodyText(admin);
       check(auditText.includes('league_application.status') && auditText.includes('league_application.delete'), 'действия с заявкой не попали в журнал аудита');
+    });
+
+    await step('Интеграции: статусы ВК/платежей/почты и безопасные тестовые отправки', async () => {
+      await open(admin, '/admin/integrations');
+      const text = await bodyText(admin);
+      check(text.includes('ВКонтакте') && text.includes('Платежи') && text.includes('Почта') && text.includes('Система'), 'на странице интеграций нет блоков');
+      check(text.includes('PAYMENT_PROVIDER') && text.includes('demo'), 'не показан активный платёжный провайдер');
+      await admin.locator('[data-testid=test-vk-btn]').click();
+      await admin.locator('[data-testid=integration-vk] .alert').waitFor({ timeout: 15000 });
+      const vkAlert = (await admin.locator('[data-testid=integration-vk] .alert').first().textContent()) ?? '';
+      check(vkAlert.length > 15, 'нет результата тестовой отправки в ВК');
+      await admin.locator('[data-testid=test-mail-btn]').click();
+      await admin.locator('[data-testid=integration-mail] .alert').waitFor({ timeout: 15000 });
+      const mailAlert = (await admin.locator('[data-testid=integration-mail] .alert').first().textContent()) ?? '';
+      check(mailAlert.includes('журнал') || mailAlert.includes('Resend'), 'нет результата тестового письма');
+      await admin.waitForTimeout(400);
     });
 
     await step('Админ редактирует игрока и команду прямо из их профилей', async () => {

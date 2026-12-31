@@ -54,7 +54,7 @@ export default async function SupportPage({ searchParams }: { searchParams: Prom
               </div>
               <div className="flex flex-wrap gap-2">
                 <span className="tag tag--green"><HeartHandshake size={12} aria-hidden="true" /> Прозрачный сбор</span>
-                <span className="tag tag--blue">{data.provider === 'demo' ? 'Демо-провайдер оплаты' : 'Оплата через Stripe'}</span>
+                <span className="tag tag--blue">{data.provider === 'demo' ? 'Демо-провайдер оплаты' : data.provider === 'yookassa' ? 'Оплата через ЮKassa' : 'Оплата через Stripe'}</span>
               </div>
             </div>
             <div className="slot-meter" style={{ marginTop: 14, height: 10 }}><i style={{ width: `${pct}%` }} /></div>

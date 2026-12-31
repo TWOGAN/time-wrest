@@ -805,7 +805,7 @@ export interface SupportPageData {
   raised: number;
   goal: number;
   donationsCount: number;
-  provider: 'demo' | 'stripe';
+  provider: 'demo' | 'stripe' | 'yookassa';
 }
 
 export function getSupportPageData(): SupportPageData {

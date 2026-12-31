@@ -13,9 +13,9 @@
 
 **Проверки на момент передачи:**
 - `npm run typecheck` — чисто.
-- `npm test` — **71/71** (50 тестов этапа 2: 43 старых + 7 на карточку игрока; +12 тестов заявок в лигу; +3 теста чистого старта; +6 тестов вызовов команд и командной почты).
+- `npm test` — **81/81** (50 тестов этапа 2 + 12 тестов заявок в лигу + 3 теста чистого старта + 6 тестов вызовов команд и почты + 10 тестов платёжных провайдеров/ЮKassa).
 - `npm run build` — успешно (Next.js 16.5.3).
-- `npm run test:e2e` — **42/42** (базовые проверки + карточка/FAQ/мобильная вёрстка + заявка в лигу + лайк в профиле игрока + вызовы команд и почта + завершение/запуск сезона администратором).
+- `npm run test:e2e` — **43/43** (базовые проверки + карточка/FAQ/мобильная вёрстка + заявка в лигу + лайк в профиле игрока + вызовы команд и почта + завершение/запуск сезона + страница «Интеграции» с тестовыми отправками).
 - Визуальный аудит: все публичные страницы + кабинет + админка на 1440×900, 390×844 и 360×740 — **горизонтального скролла и ошибок консоли нет**.
 - После E2E и скриншотов БД пересоздана: `npm run seed` (чистая демо-база). Сервер `next start` запущен на `http://localhost:3000` (отвечает 200, `/api/health` — ok).
 - Скриншоты в `docs/screenshots/` полностью обновлены под новый стиль (+ `player-card.png`, `player-card-mobile.png`).
@@ -48,8 +48,8 @@ npm.cmd run dev         # dev-сервер (predev: ensure-db), http://localhost
 npm.cmd run build
 npm.cmd run start
 npm.cmd run typecheck   # tsc --noEmit
-npm.cmd test            # 71 тест (Vitest), ~1–3 с
-npm.cmd run test:e2e    # 42 E2E-шага против запущенного сервера (Edge/Chrome); МЕНЯЕТ БД; для демо-прогона нужен npm run seed, после — npm run clean (вернуть чистый релизный старт)
+npm.cmd test            # 81 тест (Vitest), ~1–3 с
+npm.cmd run test:e2e    # 43 E2E-шага против запущенного сервера (Edge/Chrome); МЕНЯЕТ БД; для демо-прогона нужен npm run seed, после — npm run clean (вернуть чистый релизный старт)
 npm.cmd run clean       # ЧИСТЫЙ СТАРТ: удалить все данные, создать сезон 1 (ожидает запуска), режимы, настройки и админа (-- --reset-password — новый пароль)
 npm.cmd run admin:code -- admin   # новый одноразовый код сотрудника (консоль + data/admin-codes.log)
 npm.cmd run backup      # копия БД в backups/
@@ -167,7 +167,7 @@ npm.cmd run season:rollover [-- --force]
 - Демо-SVG в `public/media/` (гербы «Шторма» и т. п.) физически остались файлами-шаблонами, но нигде не используются и ссылок на них в БД нет; при желании можно удалить.
 - Контакты на сайте пока с демо-заглушками (`league@timewrest.ru`, `+7 (900) 000-00-00`, «Москва, спорткомплекс „Арена 6×6“») — ждут реальных данных из `docs/RELEASE_CHECKLIST.md`.
 - Дизайн: «Индустриальный графит» (референс №2), карточки игроков 4 серий, PWA-иконки, OG-превью, скриншоты в `docs/screenshots/` (21 шт.).
-- Тесты: **71 unit + 42 E2E** (E2E требуют демо-базу: `npm run seed` → `npm run test:e2e` → `npm run clean`), typecheck и build — зелёные.
+- Тесты: **81 unit + 43 E2E** (E2E требуют демо-базу: `npm run seed` → `npm run test:e2e` → `npm run clean`), typecheck и build — зелёные.
 - Git: все изменения закоммичены (см. `git log`), рабочее дерево чистое. Remote не настроен.
 
 ## 12. Обновление 31.12.2026: заявки на вступление в лигу и подготовка к релизу
@@ -189,6 +189,14 @@ npm.cmd run season:rollover [-- --force]
 - **Тесты**: `tests/unit/clean-start.test.ts` (+3 теста: удаление всех данных и создание сезона 1/режимов/настроек/админа с новым паролем; сохранение пароля без `--reset-password`; явные логин/email/пароль). Итого **65 unit + 37 E2E**. Смоук на пустой базе: все публичные страницы (десктоп 1440 и мобильный 390) и 15 разделов админки открываются без ошибок и переполнений; главная показывает «Сезон 1 · Зима 2026/27», пустые состояния и скрытый блок спонсоров; `/admin` показывает 1 пользователя (админ) и нули.
 - **Демо-сид сохранён** (`npm run seed`): после него можно прогнать E2E и вернуть релизное состояние через `npm run clean`. E2E-тесты требуют демо-данных.
 - **Текущая БД**: чистое состояние после `npm run clean`; логин `admin` / `admin@timewrest.ru`, пароль и одноразовый код — в `data/seed-credentials.txt`.
+
+## 15. Обновление 31.12.2026: интеграции, ЮKassa, панель «Интеграции»
+
+- **Платежи**: добавлен провайдер **ЮKassa** (`PAYMENT_PROVIDER=yookassa`, `YOOKASSA_SHOP_ID`, `YOOKASSA_SECRET_KEY`) наряду с demo и Stripe. `paymentProviderStatus()` в `src/lib/payments.ts` возвращает `{ requested, active, stripeReady, yookassaReady, issues }`: если выбран stripe/yookassa без ключей — безопасный откат в `demo` с пояснением; Stripe теперь требует и `STRIPE_SECRET_KEY`, и `STRIPE_WEBHOOK_SECRET`. `createDonation` для ЮKassa: `POST https://api.yookassa.ru/v3/payments` (Basic shopId:secretKey, `Idempotence-Key`, `capture:true`, redirect `return_url`, `metadata.public_id`), сохраняет `provider_payment_id`, отдаёт `confirmation_url`; ошибки → донат `failed` + понятная ошибка. Webhook `POST /api/payments/webhook/yookassa` не доверяет телу: `confirmYooKassaPayment` / `cancelYooKassaPayment` перепроверяют платёж через `GET /v3/payments/{id}`, сверяют статус (`succeeded`/`canceled`), `metadata.public_id` и `provider_payment_id`, затем идемпотентно `markDonationPaid` / `failed`. `/api/donations/[id]/demo-pay` отключён при любом реальном провайдере (`donationProvider() !== 'demo'`). Страницы `/support` и `/support/checkout/[id]` показывают «Оплата через ЮKassa».
+- **Админка → «Интеграции»** (`/admin/integrations`, право `integrations.manage`, иконка `Plug`): карточки ВКонтакте (статус токена, получатель, VK_GROUP_ID, версия API, последние попытки из `data/vk-notifications.log`, тест-кнопка, инструкция из 3 шагов), Платежи (запрошенный/активный провайдер, наличие ключей ЮKassa/Stripe, готовые URL webhook'ов `/yookassa`, `/stripe`, `/demo` с копированием, инструкция по ЮKassa), Почта (RESEND_API_KEY, MAIL_FROM, последние письма из `emails`, тест-кнопка, инструкция по Resend), Система (AUTH_SECRET, APP_URL, NODE_ENV, CRON_SECRET, DATA_DIR, флаги, URL cron и health-check). API проверок: `POST /api/admin/integrations/test-vk` (шлёт тест через `sendVkNotification`, возвращает ok/skipped/error, пишет аудит `integration.test_vk`) и `POST /api/admin/integrations/test-mail` (шлёт тест через `sendMail` на email администратора, возвращает delivered/mode, аудит `integration.test_mail`). Без ключей тесты честно показывают предупреждение и пишут в лог/журнал; с ключами — реально отправляют. Вёрстка проверена на 1440 и 390 (без переполнений; длинные подписи статусов и кнопка теста сокращены).
+- **Конфигурация**: `.env.example` дополнен `YOOKASSA_SHOP_ID`, `YOOKASSA_SECRET_KEY`, описанием провайдеров и webhook'ов; `.env.local` (не коммитится) дополнен заготовками ЮKassa/Stripe/Resend и `COOKIE_SECURE=false` для локального HTTP-запуска. Секреты (`AUTH_SECRET`, `PAYMENT_WEBHOOK_SECRET`, `CRON_SECRET`) сгенерированы, режим по умолчанию — `demo`.
+- **Тесты**: `tests/unit/payments-yookassa.test.ts` (+10 тестов: выбор провайдера и откат в demo, Stripe требует оба ключа, создание платежа ЮKassa с проверкой запроса/заголовков/суммы/метаданных, ошибка API → failed, подтверждение через перепроверку API + идемпотентность чека, pending/чужой донат не подтверждаются, отмена только после статуса canceled, без ключей — ошибка) → всего **81 unit**. E2E: добавлен шаг «Интеграции: статусы ВК/платежей/почты и безопасные тестовые отправки» + `/admin/integrations` в список разделов → **43 E2E**.
+- **Что осталось для реальных интеграций (нужны данные пользователя)**: `VK_TOKEN` сообщества ВК (+ при желании `VK_GROUP_ID`) — получить в Управление → Работа с API → Ключи доступа с правом «Сообщения сообщества»; `YOOKASSA_SHOP_ID` + `YOOKASSA_SECRET_KEY` (ЮKassa → Интеграция → Ключи API) + HTTP-уведомления на `{APP_URL}/api/payments/webhook/yookassa`; `RESEND_API_KEY` + подтверждённый домен для `MAIL_FROM`. Без них сайт полностью работоспособен: демо-оплата, письма в журнал `emails`, ВК-уведомления в `data/vk-notifications.log`.
 
 ## 14. Обновление 31.12.2026: запуск/завершение сезона, вызовы команд, командная почта, лайки игроков
 

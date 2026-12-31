@@ -3,14 +3,14 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import {
-  CalendarRange, Handshake, Inbox, KeyRound, LayoutDashboard, Newspaper, ScrollText, Shield, SlidersHorizontal,
+  CalendarRange, Handshake, Inbox, KeyRound, LayoutDashboard, Newspaper, Plug, ScrollText, Shield, SlidersHorizontal,
   Swords, Trophy, UserCog, Users, ExternalLink,
 } from 'lucide-react';
 import { cn } from '@/lib/format';
 import { Avatar } from '@/components/Avatar';
 
 const ICONS: Record<string, React.ComponentType<{ size?: number; 'aria-hidden'?: boolean | 'true' }>> = {
-  LayoutDashboard, Swords, Newspaper, Shield, Users, UserCog, KeyRound, Inbox, Trophy, Handshake, SlidersHorizontal, CalendarRange, ScrollText,
+  LayoutDashboard, Swords, Newspaper, Shield, Users, UserCog, KeyRound, Inbox, Trophy, Handshake, SlidersHorizontal, Plug, CalendarRange, ScrollText,
 };
 
 export interface AdminNavItem { href: string; label: string; icon: string; }

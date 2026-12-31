@@ -36,7 +36,7 @@ export default async function CheckoutPage({ params }: { params: Promise<{ id: s
         <div className="card card--cut card-pad" style={{ padding: 'clamp(20px, 3.4vw, 36px)' }}>
           <div className="flex flex-wrap items-start justify-between gap-3 mb-3">
             <div>
-              <div className="eyebrow">Платёж {d.provider === 'demo' ? '· демо-режим' : '· Stripe'}</div>
+              <div className="eyebrow">Платёж {d.provider === 'demo' ? '· демо-режим' : d.provider === 'yookassa' ? '· ЮKassa' : '· Stripe'}</div>
               <h1 className="display" style={{ fontSize: 'clamp(1.8rem, 4vw, 2.6rem)', marginTop: 6 }}>{formatMoney(d.amount, symbol)}</h1>
               <div className="tiny dim mono">Операция {d.publicId}</div>
             </div>

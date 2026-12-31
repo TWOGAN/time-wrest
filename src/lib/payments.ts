@@ -52,14 +52,52 @@ export function getDonationByPublicId(pid: string): DonationRow | null {
   };
 }
 
-function activeProvider(): 'demo' | 'stripe' {
-  const envProvider = (process.env.PAYMENT_PROVIDER ?? 'demo').toLowerCase();
-  if (envProvider === 'stripe' && process.env.STRIPE_SECRET_KEY) return 'stripe';
-  return 'demo';
+export type PaymentProvider = 'demo' | 'stripe' | 'yookassa';
+
+export interface PaymentProviderStatus {
+  /** Значение PAYMENT_PROVIDER из окружения */
+  requested: string;
+  /** Реально используемый провайдер (если ключей нет — demo) */
+  active: PaymentProvider;
+  stripeReady: boolean;
+  yookassaReady: boolean;
+  issues: string[];
 }
 
-export function donationProvider(): 'demo' | 'stripe' {
+/**
+ * Определяет активного платёжного провайдера и проверяет наличие ключей.
+ * Если выбран stripe/yookassa, но ключей нет — безопасно откатывается на demo и пишет причину в issues.
+ */
+export function paymentProviderStatus(): PaymentProviderStatus {
+  const requested = (process.env.PAYMENT_PROVIDER ?? 'demo').trim().toLowerCase() || 'demo';
+  const stripeReady = !!(process.env.STRIPE_SECRET_KEY?.trim() && process.env.STRIPE_WEBHOOK_SECRET?.trim());
+  const yookassaReady = !!(process.env.YOOKASSA_SHOP_ID?.trim() && process.env.YOOKASSA_SECRET_KEY?.trim());
+  const issues: string[] = [];
+  let active: PaymentProvider = 'demo';
+  if (requested === 'stripe') {
+    if (stripeReady) active = 'stripe';
+    else issues.push('PAYMENT_PROVIDER=stripe, но не заданы STRIPE_SECRET_KEY и/или STRIPE_WEBHOOK_SECRET — используется демо-режим.');
+  } else if (requested === 'yookassa') {
+    if (yookassaReady) active = 'yookassa';
+    else issues.push('PAYMENT_PROVIDER=yookassa, но не заданы YOOKASSA_SHOP_ID и/или YOOKASSA_SECRET_KEY — используется демо-режим.');
+  } else if (requested !== 'demo') {
+    issues.push(`Неизвестный PAYMENT_PROVIDER=${requested} — используется демо-режим (доступны demo, yookassa, stripe).`);
+  }
+  return { requested, active, stripeReady, yookassaReady, issues };
+}
+
+function activeProvider(): PaymentProvider {
+  return paymentProviderStatus().active;
+}
+
+export function donationProvider(): PaymentProvider {
   return activeProvider();
+}
+
+function yookassaAuthHeader(): string {
+  const shopId = (process.env.YOOKASSA_SHOP_ID ?? '').trim();
+  const secret = (process.env.YOOKASSA_SECRET_KEY ?? '').trim();
+  return `Basic ${Buffer.from(`${shopId}:${secret}`).toString('base64')}`;
 }
 
 /**
@@ -122,6 +160,50 @@ export async function createDonation(input: DonationInput): Promise<{ publicId: 
     } catch (err) {
       if ((err as { name?: string }).name === 'ApiError') throw err;
       console.error('[payments] Stripe request failed', err);
+      run("UPDATE donations SET status = 'failed' WHERE public_id = ?", pid);
+      throw badRequest('Не удалось связаться с платёжным провайдером.');
+    }
+  }
+
+  if (provider === 'yookassa') {
+    const amountValue = (Math.round(input.amount)).toFixed(2);
+    try {
+      const res = await fetch('https://api.yookassa.ru/v3/payments', {
+        method: 'POST',
+        headers: {
+          Authorization: yookassaAuthHeader(),
+          'Idempotence-Key': crypto.randomUUID(),
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          amount: { value: amountValue, currency: currency.toUpperCase() },
+          capture: true,
+          confirmation: {
+            type: 'redirect',
+            return_url: `${appUrl()}/support?donate=success&id=${pid}`,
+          },
+          description: `Донат футбольной лиге TIME WREST (${pid})`,
+          metadata: { public_id: pid },
+        }),
+        signal: AbortSignal.timeout(15000),
+      });
+      const json = (await res.json().catch(() => null)) as {
+        id?: string;
+        status?: string;
+        confirmation?: { confirmation_url?: string };
+        error?: { code?: string; description?: string };
+      } | null;
+      const confirmUrl = json?.confirmation?.confirmation_url;
+      if (!res.ok || !json?.id || !confirmUrl) {
+        console.error('[payments] YooKassa error', res.status, json?.error ?? json);
+        run("UPDATE donations SET status = 'failed' WHERE public_id = ?", pid);
+        throw badRequest('Платёжный провайдер временно недоступен. Попробуйте позже.');
+      }
+      run('UPDATE donations SET provider_payment_id = ? WHERE public_id = ?', json.id, pid);
+      return { publicId: pid, checkoutUrl: confirmUrl, provider };
+    } catch (err) {
+      if ((err as { name?: string }).name === 'ApiError') throw err;
+      console.error('[payments] YooKassa request failed', err);
       run("UPDATE donations SET status = 'failed' WHERE public_id = ?", pid);
       throw badRequest('Не удалось связаться с платёжным провайдером.');
     }
@@ -215,6 +297,70 @@ export function verifyStripeSignature(
     const b = Buffer.from(expected);
     return a.length === b.length && crypto.timingSafeEqual(a, b);
   });
+}
+
+/**
+ * Подтверждение платежа ЮKassa по данным webhook: перепроверяем платёж через API ЮKassa
+ * (GET /v3/payments/{id}) и только при статусе succeeded отмечаем донат оплаченным.
+ * Так webhook нельзя подделать, даже не имея подписи: доверяем только ответу API с нашими ключами.
+ */
+export async function confirmYooKassaPayment(paymentId: string): Promise<{ ok: boolean; publicId?: string; error?: string }> {
+  const shopId = (process.env.YOOKASSA_SHOP_ID ?? '').trim();
+  const secret = (process.env.YOOKASSA_SECRET_KEY ?? '').trim();
+  if (!shopId || !secret) return { ok: false, error: 'Ключи ЮKassa не заданы' };
+  if (!/^[A-Za-z0-9_-]{4,100}$/.test(paymentId)) return { ok: false, error: 'Некорректный идентификатор платежа' };
+  try {
+    const res = await fetch(`https://api.yookassa.ru/v3/payments/${encodeURIComponent(paymentId)}`, {
+      headers: { Authorization: yookassaAuthHeader() },
+      signal: AbortSignal.timeout(12000),
+    });
+    const json = (await res.json().catch(() => null)) as {
+      id?: string;
+      status?: string;
+      paid?: boolean;
+      metadata?: { public_id?: string };
+    } | null;
+    if (!res.ok || !json) return { ok: false, error: `ЮKassa API вернул HTTP ${res.status}` };
+    if (json.status !== 'succeeded' || json.paid === false) {
+      return { ok: false, error: `Платёж не подтверждён (статус: ${json.status ?? '—'})` };
+    }
+    const pid = json.metadata?.public_id;
+    if (!pid) return { ok: false, error: 'В платеже нет metadata.public_id' };
+    const donation = getDonationByPublicId(pid);
+    if (!donation) return { ok: false, error: 'Донат не найден' };
+    if (donation.provider !== 'yookassa') return { ok: false, error: 'Донат оформлен через другого провайдера' };
+    if (donation.providerPaymentId && donation.providerPaymentId !== paymentId) {
+      return { ok: false, error: 'Платёж не соответствует донату' };
+    }
+    await markDonationPaid(pid, paymentId);
+    return { ok: true, publicId: pid };
+  } catch (err) {
+    return { ok: false, error: err instanceof Error ? err.message : String(err) };
+  }
+}
+
+/** Отмена платежа ЮKassa (webhook payment.canceled): перепроверяем статус и помечаем pending-донат ошибкой. */
+export async function cancelYooKassaPayment(paymentId: string): Promise<{ ok: boolean; changed: boolean; error?: string }> {
+  const shopId = (process.env.YOOKASSA_SHOP_ID ?? '').trim();
+  const secret = (process.env.YOOKASSA_SECRET_KEY ?? '').trim();
+  if (!shopId || !secret) return { ok: false, changed: false, error: 'Ключи ЮKassa не заданы' };
+  if (!/^[A-Za-z0-9_-]{4,100}$/.test(paymentId)) return { ok: false, changed: false, error: 'Некорректный идентификатор платежа' };
+  try {
+    const res = await fetch(`https://api.yookassa.ru/v3/payments/${encodeURIComponent(paymentId)}`, {
+      headers: { Authorization: yookassaAuthHeader() },
+      signal: AbortSignal.timeout(12000),
+    });
+    const json = (await res.json().catch(() => null)) as { id?: string; status?: string } | null;
+    if (!res.ok || !json) return { ok: false, changed: false, error: `ЮKassa API вернул HTTP ${res.status}` };
+    if (json.status !== 'canceled') return { ok: false, changed: false, error: `Платёж не отменён (статус: ${json.status ?? '—'})` };
+    const r = run(
+      "UPDATE donations SET status = 'failed' WHERE provider = 'yookassa' AND provider_payment_id = ? AND status = 'pending'",
+      paymentId,
+    );
+    return { ok: true, changed: r.changes > 0 };
+  } catch (err) {
+    return { ok: false, changed: false, error: err instanceof Error ? err.message : String(err) };
+  }
 }
 
 export function demoWebhookSignature(payload: string): string {

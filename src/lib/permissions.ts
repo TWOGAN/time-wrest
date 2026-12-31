@@ -10,6 +10,7 @@ export type Permission =
   | 'rules.manage'
   | 'season.manage'
   | 'applications.manage'
+  | 'integrations.manage'
   | 'audit.view';
 
 export const ALL_PERMISSIONS: Permission[] = [
@@ -24,6 +25,7 @@ export const ALL_PERMISSIONS: Permission[] = [
   'rules.manage',
   'season.manage',
   'applications.manage',
+  'integrations.manage',
   'audit.view',
 ];
 
@@ -70,6 +72,7 @@ export const ADMIN_NAV: Array<{ href: string; label: string; perm: Permission; i
   { href: '/admin/modes', label: 'Режимы и турниры', perm: 'modes.manage', icon: 'Trophy' },
   { href: '/admin/sponsors', label: 'Спонсоры', perm: 'sponsors.manage', icon: 'Handshake' },
   { href: '/admin/rules', label: 'Досье и правила', perm: 'audit.view', icon: 'SlidersHorizontal' },
+  { href: '/admin/integrations', label: 'Интеграции', perm: 'integrations.manage', icon: 'Plug' },
   { href: '/admin/seasons', label: 'Сезоны и архив', perm: 'season.manage', icon: 'CalendarRange' },
   { href: '/admin/audit', label: 'Журнал действий', perm: 'audit.view', icon: 'ScrollText' },
 ];

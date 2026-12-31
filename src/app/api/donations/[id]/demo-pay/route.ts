@@ -1,6 +1,6 @@
 import { route, ok, getIp } from '@/lib/api';
 import { enforceRateLimit } from '@/lib/rate-limit';
-import { getDonationByPublicId, markDonationPaid } from '@/lib/payments';
+import { donationProvider, getDonationByPublicId, markDonationPaid } from '@/lib/payments';
 import { badRequest, notFound } from '@/lib/errors';
 
 /**
@@ -11,7 +11,7 @@ import { badRequest, notFound } from '@/lib/errors';
 export const POST = route<{ id: string }>(async (req, { params }) => {
   const ip = getIp(req);
   enforceRateLimit(`demo-pay:${ip}`, 20, 10 * 60 * 1000);
-  if ((process.env.PAYMENT_PROVIDER ?? 'demo').toLowerCase() === 'stripe' && process.env.STRIPE_SECRET_KEY) {
+  if (donationProvider() !== 'demo') {
     throw badRequest('Демо-оплата недоступна: включён реальный платёжный провайдер.');
   }
   const donation = getDonationByPublicId(params.id);
