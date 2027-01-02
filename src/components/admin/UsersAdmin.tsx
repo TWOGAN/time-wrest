@@ -18,6 +18,8 @@ export function UsersAdmin({ rows, selfId }: { rows: AdminUserRow[]; selfId: num
   const [roleFilter, setRoleFilter] = useState('all');
   const [busy, setBusy] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
+  const [pwdResult, setPwdResult] = useState<{ name: string; email: string; password: string } | null>(null);
+  const [pwdCopied, setPwdCopied] = useState(false);
   const [form, setForm] = useState({ role: 'player', displayName: '', email: '', password: '', position: 'MID' });
   const [formErr, setFormErr] = useState('');
 
@@ -40,6 +42,23 @@ export function UsersAdmin({ rows, selfId }: { rows: AdminUserRow[]; selfId: num
     if (!res.ok) { setMsg({ type: 'error', text: res.error }); return; }
     setMsg({ type: 'success', text: String(res.data.message ?? 'Готово.') });
     router.refresh();
+  }
+
+  async function resetPassword(u: AdminUserRow) {
+    if (!window.confirm(`Сбросить пароль пользователя «${u.displayName}» (${u.email})? Все его сессии будут завершены, старый пароль перестанет действовать.`)) return;
+    setBusy(`pwd-${u.id}`);
+    const res = await apiCall(`/api/admin/users/${u.id}`, 'PATCH', { action: 'reset_password' });
+    setBusy(null);
+    if (!res.ok) { setMsg({ type: 'error', text: res.error }); return; }
+    setPwdCopied(false);
+    setPwdResult({ name: u.displayName, email: u.email, password: String(res.data.password ?? '') });
+    setMsg({ type: 'success', text: String(res.data.message ?? 'Пароль сброшен.') });
+    router.refresh();
+  }
+
+  async function copyPwd() {
+    if (!pwdResult) return;
+    try { await navigator.clipboard.writeText(pwdResult.password); setPwdCopied(true); } catch { /* буфер обмена недоступен — пароль можно выделить вручную */ }
   }
 
   async function remove(u: AdminUserRow) {
@@ -70,6 +89,19 @@ export function UsersAdmin({ rows, selfId }: { rows: AdminUserRow[]; selfId: num
   return (
     <div style={{ display: 'grid', gap: 14 }}>
       {msg && <div className={`alert ${msg.type === 'success' ? 'alert--success' : 'alert--error'}`} role="status">{msg.type === 'success' ? <CheckCircle2 size={17} aria-hidden="true" /> : <AlertCircle size={17} aria-hidden="true" />}<span>{msg.text}</span><button type="button" className="link-like" style={{ marginLeft: 'auto' }} onClick={() => setMsg(null)}>Скрыть</button></div>}
+
+      {pwdResult && (
+        <div className="alert alert--warn" role="status" data-testid="reset-password-box">
+          <KeyRound size={17} aria-hidden="true" />
+          <span>
+            Новый пароль для <strong>{pwdResult.name}</strong> ({pwdResult.email}):{' '}
+            <code data-testid="reset-password-value" style={{ padding: '2px 8px', borderRadius: 4, background: 'var(--graphite-900, #0c0d0f)', color: 'var(--accent, #ff6a1a)', fontSize: '1rem', letterSpacing: '0.04em', userSelect: 'all' }}>{pwdResult.password}</code>
+            {' '}— передайте его владельцу аккаунта. Пароль показывается один раз; старый пароль и все сессии уже недействительны.
+          </span>
+          <button type="button" className="btn btn-outline btn-sm" onClick={copyPwd}>{pwdCopied ? 'Скопировано' : 'Скопировать'}</button>
+          <button type="button" className="link-like" onClick={() => setPwdResult(null)}>Скрыть</button>
+        </div>
+      )}
 
       <div className="admin-card">
         <div className="admin-card__title"><UserPlus size={17} aria-hidden="true" style={{ color: 'var(--blue-300)' }} /> Добавить пользователя</div>
@@ -150,6 +182,9 @@ export function UsersAdmin({ rows, selfId }: { rows: AdminUserRow[]; selfId: num
                       <Link href="/admin/staff" className="btn btn-ghost btn-sm"><KeyRound size={13} aria-hidden="true" /> К сотрудникам</Link>
                     ) : (
                       <div className="flex flex-wrap gap-1">
+                        <button type="button" className="btn btn-outline btn-sm" onClick={() => resetPassword(u)} disabled={busy === `pwd-${u.id}`} title="Сгенерировать новый пароль и завершить все сессии пользователя">
+                          {busy === `pwd-${u.id}` ? <Loader2 size={13} className="spin" aria-hidden="true" /> : <KeyRound size={13} aria-hidden="true" />} Сбросить пароль
+                        </button>
                         <button type="button" className="btn btn-outline btn-sm" onClick={() => toggleBlock(u)} disabled={busy === `block-${u.id}`}>
                           {busy === `block-${u.id}` ? <Loader2 size={13} className="spin" aria-hidden="true" /> : u.isBlocked ? <Unlock size={13} aria-hidden="true" /> : <Lock size={13} aria-hidden="true" />} {u.isBlocked ? 'Разблокировать' : 'Заблокировать'}
                         </button>

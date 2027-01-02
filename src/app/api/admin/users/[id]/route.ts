@@ -2,11 +2,11 @@ import { z } from 'zod';
 import { route, ok, parseBody, getIp } from '@/lib/api';
 import { getSessionUser, assertPermission } from '@/lib/auth';
 import { get } from '@/lib/db';
-import { adminSetBlocked, deleteUserAccount } from '@/lib/users';
+import { adminResetUserPassword, adminSetBlocked, deleteUserAccount } from '@/lib/users';
 import { logAudit } from '@/lib/audit';
 import { badRequest, notFound } from '@/lib/errors';
 
-const patchSchema = z.object({ action: z.enum(['block', 'unblock']) });
+const patchSchema = z.object({ action: z.enum(['block', 'unblock', 'reset_password']) });
 
 export const PATCH = route<{ id: string }>(async (req, { params }) => {
   const admin = assertPermission(await getSessionUser(), 'users.manage');
@@ -16,6 +16,19 @@ export const PATCH = route<{ id: string }>(async (req, { params }) => {
   if (target.id === admin.id) throw badRequest('Нельзя заблокировать собственный аккаунт.');
   if (target.role === 'admin') throw badRequest('Сотрудники лиги управляются в разделе «Сотрудники».');
   const b = await parseBody(req, patchSchema);
+  if (b.action === 'reset_password') {
+    const password = adminResetUserPassword(userId);
+    logAudit({
+      adminId: admin.id, adminName: admin.displayName, action: 'user.reset_password',
+      entityType: 'user', entityId: userId,
+      summary: `Сброшен пароль пользователя «${target.display_name}» (${target.id})`,
+      ip: getIp(req),
+    });
+    return ok({
+      message: 'Пароль сброшен, все сессии пользователя завершены. Передайте новый пароль владельцу аккаунта — он сможет сменить его в настройках.',
+      password,
+    });
+  }
   adminSetBlocked(userId, b.action === 'block');
   logAudit({
     adminId: admin.id, adminName: admin.displayName, action: b.action === 'block' ? 'user.block' : 'user.unblock',

@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { AlertCircle, ArrowRight, CalendarRange, Inbox, Newspaper, Plus, ScrollText, ShieldAlert, Swords, Trophy, UserPlus, Users } from 'lucide-react';
+import { AlertCircle, ArrowRight, CalendarRange, Download, Inbox, Newspaper, Plus, ScrollText, ShieldAlert, Swords, Trophy, UserPlus, Users } from 'lucide-react';
 import { guardAdminPage } from '@/lib/admin-guard';
 import { hasPermission } from '@/lib/permissions';
 import { all, get } from '@/lib/db';
@@ -55,6 +55,7 @@ export default async function AdminDashboardPage({ searchParams }: { searchParam
         </div>
         <div className="flex flex-wrap gap-2">
           <Link href="/" className="btn btn-outline btn-sm">Открыть сайт</Link>
+          {hasPermission(admin, 'audit.view') && <a href="/api/admin/backup" className="btn btn-outline btn-sm" title="Скачать резервную копию базы данных (SQLite). Файлы загрузок /uploads сохраняются отдельно"><Download size={15} aria-hidden="true" /> Бэкап БД</a>}
           {hasPermission(admin, 'season.manage') && <Link href="/admin/seasons" className="btn btn-outline btn-sm"><CalendarRange size={15} aria-hidden="true" /> Сезоны и архив</Link>}
         </div>
       </div>

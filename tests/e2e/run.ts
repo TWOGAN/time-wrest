@@ -615,6 +615,12 @@ async function main() {
       const code = freshAdminCode('admin');
       await staffLogin(admin, code, 'admin', 'Admin123!');
       await waitText(admin, 'Обзор лиги', true);
+      const backup = await admin.evaluate(async () => {
+        const r = await fetch('/api/admin/backup');
+        const b = new Uint8Array(await r.arrayBuffer());
+        return { status: r.status, cd: r.headers.get('content-disposition') ?? '', head: String.fromCharCode(...b.slice(0, 15)), len: b.length };
+      });
+      check(backup.status === 200 && backup.cd.includes('attachment') && backup.head === 'SQLite format 3' && backup.len > 10000, 'бэкап БД из админки не отдаётся');
       const { ctx: c2, page: p2 } = await newContext(browser);
       await open(p2, '/login?role=staff', 'domcontentloaded');
       await p2.fill('#staff-code', code);
@@ -877,6 +883,18 @@ async function main() {
       await admin.waitForTimeout(500);
       const row = admin.locator('tbody tr').filter({ hasText: email });
       check((await row.count()) === 1, 'созданный пользователь не найден');
+      await row.locator('button').filter({ hasText: 'Сбросить пароль' }).click();
+      await admin.waitForSelector('[data-testid=reset-password-value]', { timeout: 15000 });
+      const resetPwd = ((await admin.locator('[data-testid=reset-password-value]').textContent()) ?? '').trim();
+      check(resetPwd.length >= 8 && resetPwd !== 'Userpass1', 'админ не получил новый пароль пользователя');
+      const { ctx: reloginCtx, page: reloginPage } = await newContext(browser);
+      await open(reloginPage, '/login', 'domcontentloaded');
+      const relogin = await reloginPage.evaluate(async ([e, p]) => {
+        const r = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ identifier: e, password: p }) });
+        return r.status;
+      }, [email, resetPwd] as [string, string]);
+      await reloginCtx.close();
+      check(relogin === 200, `вход с новым паролем после сброса не удался (HTTP ${relogin})`);
       await row.locator('button').filter({ hasText: 'Удалить' }).click();
       await admin.waitForFunction((t) => !Array.from(document.querySelectorAll('tbody tr')).some((tr) => (tr.textContent ?? '').includes(t as string)), email, { timeout: 15000 });
     });

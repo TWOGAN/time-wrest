@@ -236,6 +236,26 @@ export function adminSetBlocked(userId: number, blocked: boolean): void {
   if (blocked) run('UPDATE users SET token_version = token_version + 1 WHERE id = ?', userId);
 }
 
+/**
+ * Сброс пароля пользователя администратором (когда почта не настроена и пользователь не может
+ * восстановить пароль сам). Генерирует новый случайный пароль, завершает все сессии пользователя
+ * и отзывает активные ссылки сброса. Возвращает новый пароль — показать администратору один раз.
+ */
+export function adminResetUserPassword(userId: number): string {
+  const u = get<{ id: number; role: string }>('SELECT id, role FROM users WHERE id = ?', userId);
+  if (!u) throw notFound('Пользователь не найден.');
+  let password = '';
+  do {
+    password = randomToken(6); // 12 hex-символов
+  } while (!/[a-f]/.test(password) || !/\d/.test(password));
+  withTx(() => {
+    run('UPDATE users SET password_hash = ?, updated_at = ? WHERE id = ?', hashPassword(password), nowIso(), userId);
+    bumpTokenVersion(userId);
+    run('DELETE FROM password_resets WHERE user_id = ?', userId);
+  });
+  return password;
+}
+
 export interface CreateStaffInput {
   displayName: string;
   email: string;
